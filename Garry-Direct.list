@@ -1,70 +1,34 @@
 # ============================================================
 # 自定义 DIRECT 规则集
-# ============================================================
-# 当前版本：v1.4
-# 维护日期：2026-10-05
-#
-# 用途：
-# 提供局域网、基础网络及指定服务的优先直连规则。
-#
-# 维护原则：
-# 普通国内服务交由公共规则处理。
-# 保留必要的基础网络兜底及明确的直连例外。
-# 删除重复项前，核对覆盖范围、策略及优先级。
-#
-# 本次维护：
-# 整理公开说明，保留15条规则，不改变直连范围。
+# 版本：v1.5
+# 日期：2026-11-26
+# 用途：局域网、基础网络及指定服务直连
 # ============================================================
 
-
-# =========================
 # 1. 路由器与局域网
-# =========================
-
-# 路由器访问
 IP-CIDR,192.168.50.1/32,no-resolve
 DOMAIN,router.asus.com
 DOMAIN-SUFFIX,asusrouter.com
-
-# 设备资源下载
 DOMAIN,nw-dlcdnet.asus.com
-
-# 局域网通信
 DOMAIN,wwlocal.qq.com
 
-
-# =========================
-# 2. 基础网络服务
-# =========================
-
-# 加密DNS服务
+# 2. 加密DNS
 DOMAIN-SUFFIX,doh.pub
 
-
-# =========================
-# 3. 应用授权服务
-# =========================
-
-# 应用订阅授权备用接口
+# 3. 应用授权
 DOMAIN-SUFFIX,rc-backup.com
-
-# 应用授权接口
 DOMAIN-SUFFIX,egernlicense.com
 
-
-# =========================
-# 4. 指定服务直连
-# =========================
-
-# 密码管理服务
-# 精确匹配列出的主机，不扩展到其他端点
+# 4. Bitwarden指定接口
 DOMAIN,api.bitwarden.com
 DOMAIN,identity.bitwarden.com
 DOMAIN,notifications.bitwarden.com
 
-# 电商及相关业务服务
-# 后缀规则覆盖主域及其子域
+# 5. iHerb
 DOMAIN-SUFFIX,iherb.com
 DOMAIN-SUFFIX,iherb.cn
 DOMAIN-SUFFIX,images-iherb.com
 DOMAIN-SUFFIX,iherbtest.com
+
+# 6. CASETiFY
+DOMAIN-SUFFIX,casetify.com
