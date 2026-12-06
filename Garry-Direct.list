@@ -1,8 +1,9 @@
 # ============================================================
 # 自定义 DIRECT 规则集
-# 版本：v1.5
-# 日期：2026-11-26
+# 版本：v1.6
+# 日期：2026-12-06
 # 用途：局域网、基础网络及指定服务直连
+# 本次更新：移除 doh.pub、wwlocal.qq.com 重复规则；补充多邻国直连。
 # ============================================================
 
 # 1. 路由器与局域网
@@ -10,25 +11,24 @@ IP-CIDR,192.168.50.1/32,no-resolve
 DOMAIN,router.asus.com
 DOMAIN-SUFFIX,asusrouter.com
 DOMAIN,nw-dlcdnet.asus.com
-DOMAIN,wwlocal.qq.com
 
-# 2. 加密DNS
-DOMAIN-SUFFIX,doh.pub
-
-# 3. 应用授权
+# 2. 应用授权
 DOMAIN-SUFFIX,rc-backup.com
 DOMAIN-SUFFIX,egernlicense.com
 
-# 4. Bitwarden指定接口
+# 3. Bitwarden指定接口
 DOMAIN,api.bitwarden.com
 DOMAIN,identity.bitwarden.com
 DOMAIN,notifications.bitwarden.com
 
-# 5. iHerb
+# 4. iHerb
 DOMAIN-SUFFIX,iherb.com
 DOMAIN-SUFFIX,iherb.cn
 DOMAIN-SUFFIX,images-iherb.com
 DOMAIN-SUFFIX,iherbtest.com
 
-# 6. CASETiFY
+# 5. CASETiFY
 DOMAIN-SUFFIX,casetify.com
+
+# 6. 多邻国补充
+DOMAIN,localization-duostrings.duolingo.com
