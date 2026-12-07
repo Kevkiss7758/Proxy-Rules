@@ -1,0 +1,195 @@
+# 京东 JDPure｜Stash 正式版适配 v1.2
+# 日期：2026-12-07（北京时间）
+# 原作者：Hey-sayiwanna；原模块 v19，原脚本 v18。
+# 上游基线提交：5b4d1f6b3aa6b13fac605c768db678f7cbdd9e83
+# 原模块：https://github.com/Hey-sayiwanna/Surge-Modules/blob/5b4d1f6b3aa6b13fac605c768db678f7cbdd9e83/JDPure.sgmodule
+# 安装：在 Stash「覆写 → 从 URL 安装」使用本文件的公开地址；不作为主配置导入。
+# 原作者脚本通过 script-providers 按 86400 秒更新；不使用 Script Hub，不使用内嵌脚本。
+# 需要：启用 HTTP/MitM，并安装及完全信任当前实际使用的 Stash CA 证书。
+# 本文件不携带证书、节点、订阅或私人服务信息；证书来自用户当前配置或已有 MitM 覆写。
+# 改写：6 条请求头删除转 request-del，13 项 Map Local 转原生 http.mock；25 个 MitM 主机保留。
+# 分流：35 条连接规则；dns.jd.com 的 URL 拦截使用 http.url-rewrite。
+# 正式版兼容：REJECT-NO-DROP 改 REJECT；移除 extended-matching / pre-matching；使用默认脚本引擎。
+# 保留：3 个脚本触发器的 URL、请求/响应阶段、正文要求、大小上限、超时与原始默认开关。
+# 非等价项：未承接两条针对 api.m.jd.com / beta-api.m.jd.com 的“443 且非 HTTPS”私有连接阻断。
+# Surge HTTPS 与 Stash 协议枚举不等价，避免把未知/已解密连接误判为私有连接。
+# 原脚本 basicConfig 对 JDCronet 加密通道配置的清理保留；强制回退能力仍有上述差异。
+# REJECT 的高频重试及普通阶段拦截行为不同于 Surge REJECT-NO-DROP / pre-matching。
+# 默认：保留特价=1、保留新品=0、保留钱包=0；京东内设置页的保存值优先。
+# 本次 v1.2：独立原生覆写和固定下载地址；更新元信息与 provider 名称，不改上述净化功能。
+# 检查：源内容/最终差异、YAML/类型/引用/正则、mock 载荷、脚本接口模拟；未进行 Stash 真机测试。
+# 恢复：关闭本覆写并重载 Stash；不替换主配置。远程脚本或京东缓存不随关闭操作恢复。
+
+name: 京东去广告 · Stash 适配 v1.2
+desc: 适配 Hey-sayiwanna JDPure 模块 v19 / 脚本 v18。默认保留特价、隐藏新品与钱包，可在京东「我的 → 设置 → 去广告设置」调整。
+author: Hey-sayiwanna（原作者）；ChatGPT（Stash 格式适配）
+category: 去广告
+date: '2026-12-07'
+version: '1.2'
+rules:
+  - AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT
+  - AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT
+  - DOMAIN,dns.jd.com,REJECT
+  - DOMAIN,httpdns.jdcloud.com,REJECT
+  - IP-CIDR,101.124.19.122/32,REJECT,no-resolve
+  - IP-CIDR,103.224.222.208/32,REJECT,no-resolve
+  - IP-CIDR,106.39.206.21/32,REJECT,no-resolve
+  - IP-CIDR,106.39.206.25/32,REJECT,no-resolve
+  - IP-CIDR,106.39.206.70/32,REJECT,no-resolve
+  - IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
+  - DOMAIN-SUFFIX,jddebug.com,REJECT
+  - DOMAIN-SUFFIX,jzt.jd.com,REJECT
+  - DOMAIN-SUFFIX,img-x.jd.com,REJECT
+  - DOMAIN-SUFFIX,c-nfa.jd.com,REJECT
+  - DOMAIN-SUFFIX,cm.jd.com,REJECT
+  - DOMAIN-SUFFIX,ad.3.cn,REJECT
+  - DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT
+  - DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT
+  - DOMAIN-SUFFIX,dsp-x.jd.com,REJECT
+  - DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
+  - DOMAIN-SUFFIX,janapi.jd.com,REJECT
+  - DOMAIN-SUFFIX,jd.com,DIRECT
+  - DOMAIN-SUFFIX,jddj.com,DIRECT
+  - DOMAIN-SUFFIX,360buyimg.com,DIRECT
+  - DOMAIN-SUFFIX,360buy.com,DIRECT
+  - DOMAIN-SUFFIX,3.cn,DIRECT
+  - DOMAIN-SUFFIX,jdpay.com,DIRECT
+  - DOMAIN-SUFFIX,300hu.com,DIRECT
+  - DOMAIN-SUFFIX,healthjd.com,DIRECT
+  - DOMAIN-SUFFIX,jkcsjd.com,DIRECT
+  - DOMAIN-SUFFIX,jingxi.com,DIRECT
+http:
+  mock:
+    - match: ^https?:\/\/sh\.jd\.com\/j\/
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":"0","state":"1"}'
+    - match: ^https?:\/\/ccc-x\.jd\.com\/dsp\/
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"state":"1"}'
+    - match: ^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":0,"c":"0","errCode":"0"}'
+    - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cfc_traces(?:&|$)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"result":"请求成功","resultCode":"1"}'
+    - match: ^https?:\/\/pro\.m\.jd\.com\/mall\/active\/3LdUeBmbQLYm1FK7rnv7E2tLuNLS\/
+      status-code: 200
+      headers:
+        Content-Type: text/html
+      text: ''
+    - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)(?:&|$)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'
+    - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=cornerCarousel(?:&|$)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'
+    - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=getBubbleInfo(?:&|$)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":"0","result":[]}'
+    - match: ^https?:\/\/storage\.360buyimg\.com\/jdpure\/blank\.png
+      status-code: 200
+      headers:
+        Content-Type: image/png
+      base64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNgYGBgAAAABQABeqhXUAAAAABJRU5ErkJggg==
+    - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=searchBoxWord(?:&|$)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":"0","data":[],"list":[]}'
+    - match: ^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$)
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{"code":"0","result":[]}'
+    - match: ^https?:\/\/storage\.jd\.com\/appcms\/\d+homeLabel\w*\.json
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{}'
+    - match: ^https?:\/\/storage\.360buyimg\.com\/appcartsoa\/(?:client\/cart_egg_entry|datataro)\.json
+      status-code: 200
+      headers:
+        Content-Type: application/json
+      text: '{}'
+  mitm:
+    - api.m.jd.com
+    - beta-api.m.jd.com
+    - api-ai.jd.com
+    - color.jddj.com
+    - pro.m.jd.com
+    - h5static.m.jd.com
+    - storage.jd.com
+    - storage.360buyimg.com
+    - mars.jd.com
+    - sh.jd.com
+    - ccc-x.jd.com
+    - uranus.jd.com
+    - saturn.jd.com
+    - perf.m.jd.com
+    - perf-lite.m.jd.com
+    - ex.m.jd.com
+    - cactus.jd.com
+    - h5speed.m.jd.com
+    - cltm.jd.com
+    - anti-sdk-report.m.jd.com
+    - dsap.jd.com
+    - mllog.jd.com
+    - policy.jd.com
+    - sgm-w.jd.com
+    - talos-transfer.jd.com
+  header-rewrite:
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del j-e-c
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del J-E-C
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del j-e-h
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del J-E-H
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del available-dictionary
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del Available-Dictionary
+  url-rewrite:
+    - ^https?:\/\/dns\.jd\.com\/ - reject
+  script:
+    - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$)
+      name: JDPure
+      type: response
+      require-body: true
+      max-size: 2097152
+      timeout: 8
+      argument: 顶栏保留特价=1&顶栏保留新品=0&我的保留钱包=0
+    - match: ^https?:\/\/pro\.m\.jd\.com\/jdpure\/
+      name: JDPure
+      type: request
+      require-body: true
+      max-size: 65536
+      timeout: 10
+      argument: 顶栏保留特价=1&顶栏保留新品=0&我的保留钱包=0
+    - match: ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/
+      name: JDPure
+      type: response
+      require-body: true
+      max-size: 2097152
+      timeout: 8
+      argument: 顶栏保留特价=1&顶栏保留新品=0&我的保留钱包=0
+script-providers:
+  JDPure:
+    url: https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
+    interval: 86400
+hosts:
+  '*.jddebug.com': 0.0.0.0
+homepage: https://github.com/Hey-sayiwanna/Surge-Modules
