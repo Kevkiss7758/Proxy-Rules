@@ -1,9 +1,9 @@
 # 自定义 DIRECT 规则集
-# 版本：v1.7
-# 日期：2026-12-06
+# 版本：v1.8
+# 日期：2026-12-09
 # 用途：补充局域网及指定服务的直连规则。
 # 使用：出口策略由引用本文件的客户端配置指定。
-# 本次更新：统一文件头说明，规则内容不变。
+# 本次更新：补充 iHerb 的 .biz 域名及多邻国主域名直连。
 
 # 1. 路由器与局域网
 IP-CIDR,192.168.50.1/32,no-resolve
@@ -23,6 +23,7 @@ DOMAIN,notifications.bitwarden.com
 # 4. iHerb
 DOMAIN-SUFFIX,iherb.com
 DOMAIN-SUFFIX,iherb.cn
+DOMAIN-SUFFIX,iherb.biz
 DOMAIN-SUFFIX,images-iherb.com
 DOMAIN-SUFFIX,iherbtest.com
 
@@ -30,4 +31,6 @@ DOMAIN-SUFFIX,iherbtest.com
 DOMAIN-SUFFIX,casetify.com
 
 # 6. 多邻国补充
+DOMAIN-SUFFIX,duolingo.com
+DOMAIN-SUFFIX,duolingo.cn
 DOMAIN,localization-duostrings.duolingo.com
