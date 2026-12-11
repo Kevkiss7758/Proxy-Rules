@@ -1,0 +1,96 @@
+name: Taobao upstream check
+
+on:
+  schedule:
+    - cron: '17 1 * * *' # Asia/Shanghai 09:17; GitHub may delay scheduled runs.
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Stash/Override/Taobao.stoverride'
+      - 'Stash/Override/Taobao.md'
+      - 'scripts/taobao/**'
+      - '.github/workflows/taobao-upstream.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: taobao-upstream-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.sync.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Prepare Python dependencies
+        run: |
+          python3 -m venv .venv-taobao
+          .venv-taobao/bin/pip install -r scripts/taobao/requirements.txt
+          node --version
+      - name: Verify PR snapshot
+        if: github.event_name == 'pull_request'
+        run: .venv-taobao/bin/python scripts/taobao/sync.py --verify-current
+      - name: Check upstream and test candidate
+        id: sync
+        if: github.event_name != 'pull_request'
+        run: .venv-taobao/bin/python scripts/taobao/sync.py
+      - name: Upload tested candidate
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: taobao-tested-candidate
+          path: |
+            Stash/Override/Taobao.stoverride
+            Stash/Override/Taobao.md
+            scripts/taobao/upstream.lock.json
+          if-no-files-found: error
+          retention-days: 7
+
+  propose:
+    if: github.event_name != 'pull_request' && needs.validate.outputs.changed == 'true'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: taobao-tested-candidate
+          path: ${{ runner.temp }}/taobao-tested-candidate
+      - name: Copy only tested Taobao files
+        env:
+          CANDIDATE: ${{ runner.temp }}/taobao-tested-candidate
+        run: |
+          cp "$CANDIDATE/Stash/Override/Taobao.stoverride" Stash/Override/Taobao.stoverride
+          cp "$CANDIDATE/Stash/Override/Taobao.md" Stash/Override/Taobao.md
+          cp "$CANDIDATE/scripts/taobao/upstream.lock.json" scripts/taobao/upstream.lock.json
+      - name: Create or update review PR
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          token: ${{ github.token }}
+          branch: automation/taobao-upstream
+          base: main
+          draft: true
+          commit-message: 'chore(stash): regenerate Taobao adapter from tested upstream snapshot'
+          title: '更新淘宝 Stash 适配候选：原作者源码同步'
+          body: |
+            原作者相关源码已变化。本候选重新生成了 Stash 原生覆写，并通过结构比较及 18 项模拟测试。
+
+            查看 upstream.lock.json 获取原作者提交、源文件 SHA-256 和适配版本。
+
+            保留 Stash 原生协议字段、参数和多阶段响应处理。仅更新淘宝覆写、说明及锁文件；不自动合并，不改变 main 的固定导入内容。
+
+            **尚未进行真机验证。** 合并前需审查上游改动，并检查淘宝实际去广告效果、核心页面和交易页冷建连表现。
+          add-paths: |
+            Stash/Override/Taobao.stoverride
+            Stash/Override/Taobao.md
+            scripts/taobao/upstream.lock.json
