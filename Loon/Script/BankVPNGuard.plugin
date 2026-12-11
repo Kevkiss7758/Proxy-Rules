@@ -1,0 +1,727 @@
+#!name = 银行金融 防 VPN 检测｜Loon v1.0
+#!desc = 金融域名直连、真实 IP、系统 DNS 与免 MitM。须手动使用 TUN Only；无法保证绕过 App 本地 VPN 检测。适配说明见同目录 BankVPNGuard.md。
+#!author = your98k（原作）, Kevkiss7758（Loon 适配）
+#!homepage = https://github.com/Kevkiss7758/Proxy-Rules/blob/main/Loon/Script/BankVPNGuard.md
+#!icon = https://raw.githubusercontent.com/your98k/Rule-Hub/main/assets/icons/BankVPNGuard.png
+#!date = 2026-12-12
+#!tag = 网络,金融
+
+# 版本：v1.0；维护日期：2026-12-12（北京时间）。固定文件路径用于订阅，版本由本头部及 Git 提交追溯。
+# 原作：your98k/Rule-Hub，BankVPNGuard.stoverride v1.0.0（2026-12-10）。
+# 原作快照：https://github.com/your98k/Rule-Hub/blob/abbd116440f85abce12e93a4eecfd370ef686173/Stash/BankVPNGuard.stoverride
+# 原作使用说明：仅供学习研究与个人自用，请勿商用。
+# 参考 v2fly/domain-list-community 的 category-bank-cn；已递归展开并排除 @!cn。
+# 分类数据快照：af726614e140010acaafbc8f2c26899ba048de1e
+# 原作显式域名 138 个；分类快照补充 82 个；共 220 个不同域名后缀。
+# 分类快照仅补充分流、真实 IP 与分域 DNS；MitM 排除范围保持原作 138 个显式域名。
+# 不含脚本、重写、证书、订阅或测速任务；没有运行时远程规则依赖。
+# 启用条件：Loon 使用分流模式，并在 App 中手动切换为 TUN Only。
+# 系统 HTTP 代理状态与 utun 网卡检测无法由此插件隐藏；原作者报告 Stash 下建行仍会报警。
+# Loon 规则来源优先级：本地 > 插件 > 订阅；请排在可能冲突的其他插件前面。
+# DNS 默认系统解析；未直接迁移 Stash 参数表。可选国内 DoH 与补充域名的维护方法见说明。
+
+[General]
+# 为根域名及所有子域名返回真实 IP；不追加全局 DNS，不改变 TUN 路由。
+real-ip = icbc.com.cn,*.icbc.com.cn,95588.com,*.95588.com,95588.com.cn,*.95588.com.cn,dccnet.com.cn,*.dccnet.com.cn,icbccs.com.cn,*.icbccs.com.cn,abchina.com,*.abchina.com,abchina.com.cn,*.abchina.com.cn,95599.cn,*.95599.cn,boc.cn,*.boc.cn,bankofchina.com,*.bankofchina.com,bank-of-china.com,*.bank-of-china.com,95566.cn,*.95566.cn,bocservices.com.cn,*.bocservices.com.cn,ccb.com,*.ccb.com,ccb.cn,*.ccb.cn,ccb.com.cn,*.ccb.com.cn,95533.com,*.95533.com,bankcomm.com,*.bankcomm.com,bankcomm.cn,*.bankcomm.cn,95559.com.cn,*.95559.com.cn,psbc.com,*.psbc.com,95580.com,*.95580.com,cmbchina.com,*.cmbchina.com,cmbchina.cn,*.cmbchina.cn,cmbimg.com,*.cmbimg.com,cmbimg.cn,*.cmbimg.cn,cmbt.cn,*.cmbt.cn,cmburl.cn,*.cmburl.cn,95555.com,*.95555.com,8008205555.com,*.8008205555.com,spdb.com.cn,*.spdb.com.cn,spdbccc.com.cn,*.spdbccc.com.cn,95528.com.cn,*.95528.com.cn,citicbank.com,*.citicbank.com,ecitic.com,*.ecitic.com,95558.com,*.95558.com,cebbank.com,*.cebbank.com,95595.com,*.95595.com,hxb.com.cn,*.hxb.com.cn,95577.com,*.95577.com,cmbc.com.cn,*.cmbc.com.cn,95568.com,*.95568.com,cgbchina.com.cn,*.cgbchina.com.cn,95508.com,*.95508.com,pingan.com,*.pingan.com,pingan.com.cn,*.pingan.com.cn,pingan.cn,*.pingan.cn,sdb.com.cn,*.sdb.com.cn,1qianbao.com,*.1qianbao.com,yqb.com,*.yqb.com,cib.com.cn,*.cib.com.cn,cibfintech.com,*.cibfintech.com,95561.com.cn,*.95561.com.cn,czbank.com,*.czbank.com,cbhb.com.cn,*.cbhb.com.cn,hfbank.com.cn,*.hfbank.com.cn,bankofbeijing.com.cn,*.bankofbeijing.com.cn,bosc.cn,*.bosc.cn,bankofshanghai.com,*.bankofshanghai.com,jsbchina.cn,*.jsbchina.cn,nbcb.com.cn,*.nbcb.com.cn,hzbank.com.cn,*.hzbank.com.cn,njcb.com.cn,*.njcb.com.cn,bocd.com.cn,*.bocd.com.cn,hsbank.com.cn,*.hsbank.com.cn,cscb.cn,*.cscb.cn,qdccb.com,*.qdccb.com,gzcb.com.cn,*.gzcb.com.cn,cqcbank.com,*.cqcbank.com,jlbank.com.cn,*.jlbank.com.cn,srcb.com,*.srcb.com,bjrcb.com,*.bjrcb.com,grcbank.com,*.grcbank.com,cdrcb.com,*.cdrcb.com,cdrcbank.com,*.cdrcbank.com,cqrcb.com,*.cqrcb.com,webank.com,*.webank.com,webankcdn.net,*.webankcdn.net,wbweilicai.com,*.wbweilicai.com,mybank.cn,*.mybank.cn,aibank.com,*.aibank.com,xwbank.com,*.xwbank.com,z-bank.com,*.z-bank.com,yillionbank.com,*.yillionbank.com,suningbank.com,*.suningbank.com,hsbc.com.cn,*.hsbc.com.cn,hsbcfts.com.cn,*.hsbcfts.com.cn,standardchartered.com.cn,*.standardchartered.com.cn,citibank.com.cn,*.citibank.com.cn,hangseng.com.cn,*.hangseng.com.cn,hkbea.com.cn,*.hkbea.com.cn,dbs.com.cn,*.dbs.com.cn,unionpay.com,*.unionpay.com,unionpay.net,*.unionpay.net,unionpaysecure.com,*.unionpaysecure.com,95516.com,*.95516.com,95516.net,*.95516.net,chinapay.com,*.chinapay.com,chinaums.com,*.chinaums.com,cup.com.cn,*.cup.com.cn,cup62.cn,*.cup62.cn,alipay.com,*.alipay.com,alipay.cn,*.alipay.cn,alipayobjects.com,*.alipayobjects.com,antfin.com,*.antfin.com,antgroup.com,*.antgroup.com,tenpay.com,*.tenpay.com,wechatpay.cn,*.wechatpay.cn,jdpay.com,*.jdpay.com,wangyin.com,*.wangyin.com,chinabank.com.cn,*.chinabank.com.cn,epcc.com.cn,*.epcc.com.cn,netsunion.com,*.netsunion.com,cfca.com.cn,*.cfca.com.cn,pbc.gov.cn,*.pbc.gov.cn,pbccrc.org.cn,*.pbccrc.org.cn,pbcdci.cn,*.pbcdci.cn,eastmoney.com,*.eastmoney.com,1234567.com.cn,*.1234567.com.cn,10jqka.com.cn,*.10jqka.com.cn,hexin.cn,*.hexin.cn,htsc.com.cn,*.htsc.com.cn,zhangle.com,*.zhangle.com,gtja.com,*.gtja.com,gf.com.cn,*.gf.com.cn,cmschina.com.cn,*.cmschina.com.cn,newone.com.cn,*.newone.com.cn,citics.com,*.citics.com,csc108.com,*.csc108.com,chinastock.com.cn,*.chinastock.com.cn,swhysc.com,*.swhysc.com,htsec.com,*.htsec.com,guosen.com.cn,*.guosen.com.cn,xyzq.com.cn,*.xyzq.com.cn,xyzq.cn,*.xyzq.cn,cicc.com,*.cicc.com,ciccwm.com,*.ciccwm.com,danjuanfunds.com,*.danjuanfunds.com,bocfullertonbank.com,*.bocfullertonbank.com,bocamchina.com,*.bocamchina.com,bocaviation.com,*.bocaviation.com,boccfc.cc,*.boccfc.cc,boccfc.cn,*.boccfc.cn,bocgi.com,*.bocgi.com,bocgins.com,*.bocgins.com,bocichina.cn,*.bocichina.cn,bocichina.com,*.bocichina.com,bocichina.com.cn,*.bocichina.com.cn,bocifunds.cn,*.bocifunds.cn,bocifunds.com,*.bocifunds.com,bocifunds.com.cn,*.bocifunds.com.cn,bocigroup.com,*.bocigroup.com,bocim.com,*.bocim.com,ccb-life.com.cn,*.ccb-life.com.cn,ccbcos.com,*.ccbcos.com,ccbfund.cn,*.ccbfund.cn,ccbfund.com,*.ccbfund.com,ccbfund.com.cn,*.ccbfund.com.cn,ccbfutures.cn,*.ccbfutures.cn,ccbfutures.com,*.ccbfutures.com,ccbleasing.com,*.ccbleasing.com,ccblife-test.com.cn,*.ccblife-test.com.cn,ccbtrust.com.cn,*.ccbtrust.com.cn,ccbxt.com,*.ccbxt.com,citic,*.citic,xn--fiq64b,*.xn--fiq64b,cfc108.com,*.cfc108.com,chinaamc.com,*.chinaamc.com,citic-prudential.com.cn,*.citic-prudential.com.cn,citiccapital.com,*.citiccapital.com,citiciam.com,*.citiciam.com,citicifh.com,*.citicifh.com,citicprufunds.com.cn,*.citicprufunds.com.cn,citicsf.com,*.citicsf.com,clsa.com,*.clsa.com,8008205555.cn,*.8008205555.cn,cignacmb-ipmi.com,*.cignacmb-ipmi.com,cignacmb.com,*.cignacmb.com,cignacmbamc.com,*.cignacmbamc.com,cmb-leasing.com,*.cmb-leasing.com,cmbchina.biz,*.cmbchina.biz,cmbuat.com,*.cmbuat.com,cmf.biz,*.cmf.biz,cmf.ltd,*.cmf.ltd,cmfchina.com,*.cmfchina.com,cmfunds.cn,*.cmfunds.cn,test-cignacmb.com,*.test-cignacmb.com,joying.com,*.joying.com,hsbcqh.com.cn,*.hsbcqh.com.cn,hsbcinsurance.com.cn,*.hsbcinsurance.com.cn,icbc,*.icbc,icbccstz.com.cn,*.icbccstz.com.cn,icbcina.com,*.icbcina.com,icbcmanila.com.cn,*.icbcmanila.com.cn,icbcstandard.com,*.icbcstandard.com,icbcstandardbank.com,*.icbcstandardbank.com,icbcstandardresources.com,*.icbcstandardresources.com,icbcstandardsecurities.com,*.icbcstandardsecurities.com,chinaunionpay.com,*.chinaunionpay.com,chinaunionpay.com.cn,*.chinaunionpay.com.cn,chinaunionpay.net,*.chinaunionpay.net,unionpayintl.cn,*.unionpayintl.cn,unionpayintl.com,*.unionpayintl.com,bsb.com.cn,*.bsb.com.cn,ibangbank.com,*.ibangbank.com,whccb.com,*.whccb.com,kcbebank.com,*.kcbebank.com,shrbank.com,*.shrbank.com,ms-bank.cn,*.ms-bank.cn,tctpwebankcdn.net,*.tctpwebankcdn.net,csxbank.com,*.csxbank.com,fbank.com,*.fbank.com,zgcbank.com,*.zgcbank.com,onebank.com.cn,*.onebank.com.cn,wegobank.cn,*.wegobank.cn,kshbank.cn,*.kshbank.cn,xa-bank.com,*.xa-bank.com,newupbank.com,*.newupbank.com,ymbank.com,*.ymbank.com,wxsbank.com,*.wxsbank.com
+
+[Rule]
+# 兼容原作提供的两个国内 DoH 端点；Stash DST-PORT 转为 Loon DEST-PORT。
+AND,((DEST-PORT,443),(IP-CIDR,223.6.6.6/32,no-resolve)),DIRECT
+AND,((DEST-PORT,443),(IP-CIDR,1.12.12.12/32,no-resolve)),DIRECT
+# 原作显式域名，保持顺序。
+DOMAIN-SUFFIX,icbc.com.cn,DIRECT
+DOMAIN-SUFFIX,95588.com,DIRECT
+DOMAIN-SUFFIX,95588.com.cn,DIRECT
+DOMAIN-SUFFIX,dccnet.com.cn,DIRECT
+DOMAIN-SUFFIX,icbccs.com.cn,DIRECT
+DOMAIN-SUFFIX,abchina.com,DIRECT
+DOMAIN-SUFFIX,abchina.com.cn,DIRECT
+DOMAIN-SUFFIX,95599.cn,DIRECT
+DOMAIN-SUFFIX,boc.cn,DIRECT
+DOMAIN-SUFFIX,bankofchina.com,DIRECT
+DOMAIN-SUFFIX,bank-of-china.com,DIRECT
+DOMAIN-SUFFIX,95566.cn,DIRECT
+DOMAIN-SUFFIX,bocservices.com.cn,DIRECT
+DOMAIN-SUFFIX,ccb.com,DIRECT
+DOMAIN-SUFFIX,ccb.cn,DIRECT
+DOMAIN-SUFFIX,ccb.com.cn,DIRECT
+DOMAIN-SUFFIX,95533.com,DIRECT
+DOMAIN-SUFFIX,bankcomm.com,DIRECT
+DOMAIN-SUFFIX,bankcomm.cn,DIRECT
+DOMAIN-SUFFIX,95559.com.cn,DIRECT
+DOMAIN-SUFFIX,psbc.com,DIRECT
+DOMAIN-SUFFIX,95580.com,DIRECT
+DOMAIN-SUFFIX,cmbchina.com,DIRECT
+DOMAIN-SUFFIX,cmbchina.cn,DIRECT
+DOMAIN-SUFFIX,cmbimg.com,DIRECT
+DOMAIN-SUFFIX,cmbimg.cn,DIRECT
+DOMAIN-SUFFIX,cmbt.cn,DIRECT
+DOMAIN-SUFFIX,cmburl.cn,DIRECT
+DOMAIN-SUFFIX,95555.com,DIRECT
+DOMAIN-SUFFIX,8008205555.com,DIRECT
+DOMAIN-SUFFIX,spdb.com.cn,DIRECT
+DOMAIN-SUFFIX,spdbccc.com.cn,DIRECT
+DOMAIN-SUFFIX,95528.com.cn,DIRECT
+DOMAIN-SUFFIX,citicbank.com,DIRECT
+DOMAIN-SUFFIX,ecitic.com,DIRECT
+DOMAIN-SUFFIX,95558.com,DIRECT
+DOMAIN-SUFFIX,cebbank.com,DIRECT
+DOMAIN-SUFFIX,95595.com,DIRECT
+DOMAIN-SUFFIX,hxb.com.cn,DIRECT
+DOMAIN-SUFFIX,95577.com,DIRECT
+DOMAIN-SUFFIX,cmbc.com.cn,DIRECT
+DOMAIN-SUFFIX,95568.com,DIRECT
+DOMAIN-SUFFIX,cgbchina.com.cn,DIRECT
+DOMAIN-SUFFIX,95508.com,DIRECT
+DOMAIN-SUFFIX,pingan.com,DIRECT
+DOMAIN-SUFFIX,pingan.com.cn,DIRECT
+DOMAIN-SUFFIX,pingan.cn,DIRECT
+DOMAIN-SUFFIX,sdb.com.cn,DIRECT
+DOMAIN-SUFFIX,1qianbao.com,DIRECT
+DOMAIN-SUFFIX,yqb.com,DIRECT
+DOMAIN-SUFFIX,cib.com.cn,DIRECT
+DOMAIN-SUFFIX,cibfintech.com,DIRECT
+DOMAIN-SUFFIX,95561.com.cn,DIRECT
+DOMAIN-SUFFIX,czbank.com,DIRECT
+DOMAIN-SUFFIX,cbhb.com.cn,DIRECT
+DOMAIN-SUFFIX,hfbank.com.cn,DIRECT
+DOMAIN-SUFFIX,bankofbeijing.com.cn,DIRECT
+DOMAIN-SUFFIX,bosc.cn,DIRECT
+DOMAIN-SUFFIX,bankofshanghai.com,DIRECT
+DOMAIN-SUFFIX,jsbchina.cn,DIRECT
+DOMAIN-SUFFIX,nbcb.com.cn,DIRECT
+DOMAIN-SUFFIX,hzbank.com.cn,DIRECT
+DOMAIN-SUFFIX,njcb.com.cn,DIRECT
+DOMAIN-SUFFIX,bocd.com.cn,DIRECT
+DOMAIN-SUFFIX,hsbank.com.cn,DIRECT
+DOMAIN-SUFFIX,cscb.cn,DIRECT
+DOMAIN-SUFFIX,qdccb.com,DIRECT
+DOMAIN-SUFFIX,gzcb.com.cn,DIRECT
+DOMAIN-SUFFIX,cqcbank.com,DIRECT
+DOMAIN-SUFFIX,jlbank.com.cn,DIRECT
+DOMAIN-SUFFIX,srcb.com,DIRECT
+DOMAIN-SUFFIX,bjrcb.com,DIRECT
+DOMAIN-SUFFIX,grcbank.com,DIRECT
+DOMAIN-SUFFIX,cdrcb.com,DIRECT
+DOMAIN-SUFFIX,cdrcbank.com,DIRECT
+DOMAIN-SUFFIX,cqrcb.com,DIRECT
+DOMAIN-SUFFIX,webank.com,DIRECT
+DOMAIN-SUFFIX,webankcdn.net,DIRECT
+DOMAIN-SUFFIX,wbweilicai.com,DIRECT
+DOMAIN-SUFFIX,mybank.cn,DIRECT
+DOMAIN-SUFFIX,aibank.com,DIRECT
+DOMAIN-SUFFIX,xwbank.com,DIRECT
+DOMAIN-SUFFIX,z-bank.com,DIRECT
+DOMAIN-SUFFIX,yillionbank.com,DIRECT
+DOMAIN-SUFFIX,suningbank.com,DIRECT
+DOMAIN-SUFFIX,hsbc.com.cn,DIRECT
+DOMAIN-SUFFIX,hsbcfts.com.cn,DIRECT
+DOMAIN-SUFFIX,standardchartered.com.cn,DIRECT
+DOMAIN-SUFFIX,citibank.com.cn,DIRECT
+DOMAIN-SUFFIX,hangseng.com.cn,DIRECT
+DOMAIN-SUFFIX,hkbea.com.cn,DIRECT
+DOMAIN-SUFFIX,dbs.com.cn,DIRECT
+DOMAIN-SUFFIX,unionpay.com,DIRECT
+DOMAIN-SUFFIX,unionpay.net,DIRECT
+DOMAIN-SUFFIX,unionpaysecure.com,DIRECT
+DOMAIN-SUFFIX,95516.com,DIRECT
+DOMAIN-SUFFIX,95516.net,DIRECT
+DOMAIN-SUFFIX,chinapay.com,DIRECT
+DOMAIN-SUFFIX,chinaums.com,DIRECT
+DOMAIN-SUFFIX,cup.com.cn,DIRECT
+DOMAIN-SUFFIX,cup62.cn,DIRECT
+DOMAIN-SUFFIX,alipay.com,DIRECT
+DOMAIN-SUFFIX,alipay.cn,DIRECT
+DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+DOMAIN-SUFFIX,antfin.com,DIRECT
+DOMAIN-SUFFIX,antgroup.com,DIRECT
+DOMAIN-SUFFIX,tenpay.com,DIRECT
+DOMAIN-SUFFIX,wechatpay.cn,DIRECT
+DOMAIN-SUFFIX,jdpay.com,DIRECT
+DOMAIN-SUFFIX,wangyin.com,DIRECT
+DOMAIN-SUFFIX,chinabank.com.cn,DIRECT
+DOMAIN-SUFFIX,epcc.com.cn,DIRECT
+DOMAIN-SUFFIX,netsunion.com,DIRECT
+DOMAIN-SUFFIX,cfca.com.cn,DIRECT
+DOMAIN-SUFFIX,pbc.gov.cn,DIRECT
+DOMAIN-SUFFIX,pbccrc.org.cn,DIRECT
+DOMAIN-SUFFIX,pbcdci.cn,DIRECT
+DOMAIN-SUFFIX,eastmoney.com,DIRECT
+DOMAIN-SUFFIX,1234567.com.cn,DIRECT
+DOMAIN-SUFFIX,10jqka.com.cn,DIRECT
+DOMAIN-SUFFIX,hexin.cn,DIRECT
+DOMAIN-SUFFIX,htsc.com.cn,DIRECT
+DOMAIN-SUFFIX,zhangle.com,DIRECT
+DOMAIN-SUFFIX,gtja.com,DIRECT
+DOMAIN-SUFFIX,gf.com.cn,DIRECT
+DOMAIN-SUFFIX,cmschina.com.cn,DIRECT
+DOMAIN-SUFFIX,newone.com.cn,DIRECT
+DOMAIN-SUFFIX,citics.com,DIRECT
+DOMAIN-SUFFIX,csc108.com,DIRECT
+DOMAIN-SUFFIX,chinastock.com.cn,DIRECT
+DOMAIN-SUFFIX,swhysc.com,DIRECT
+DOMAIN-SUFFIX,htsec.com,DIRECT
+DOMAIN-SUFFIX,guosen.com.cn,DIRECT
+DOMAIN-SUFFIX,xyzq.com.cn,DIRECT
+DOMAIN-SUFFIX,xyzq.cn,DIRECT
+DOMAIN-SUFFIX,cicc.com,DIRECT
+DOMAIN-SUFFIX,ciccwm.com,DIRECT
+DOMAIN-SUFFIX,danjuanfunds.com,DIRECT
+# category-bank-cn 静态补充；不使用 Loon 未提供的 GEOSITE 语法。
+DOMAIN-SUFFIX,bocfullertonbank.com,DIRECT
+DOMAIN-SUFFIX,bocamchina.com,DIRECT
+DOMAIN-SUFFIX,bocaviation.com,DIRECT
+DOMAIN-SUFFIX,boccfc.cc,DIRECT
+DOMAIN-SUFFIX,boccfc.cn,DIRECT
+DOMAIN-SUFFIX,bocgi.com,DIRECT
+DOMAIN-SUFFIX,bocgins.com,DIRECT
+DOMAIN-SUFFIX,bocichina.cn,DIRECT
+DOMAIN-SUFFIX,bocichina.com,DIRECT
+DOMAIN-SUFFIX,bocichina.com.cn,DIRECT
+DOMAIN-SUFFIX,bocifunds.cn,DIRECT
+DOMAIN-SUFFIX,bocifunds.com,DIRECT
+DOMAIN-SUFFIX,bocifunds.com.cn,DIRECT
+DOMAIN-SUFFIX,bocigroup.com,DIRECT
+DOMAIN-SUFFIX,bocim.com,DIRECT
+DOMAIN-SUFFIX,ccb-life.com.cn,DIRECT
+DOMAIN-SUFFIX,ccbcos.com,DIRECT
+DOMAIN-SUFFIX,ccbfund.cn,DIRECT
+DOMAIN-SUFFIX,ccbfund.com,DIRECT
+DOMAIN-SUFFIX,ccbfund.com.cn,DIRECT
+DOMAIN-SUFFIX,ccbfutures.cn,DIRECT
+DOMAIN-SUFFIX,ccbfutures.com,DIRECT
+DOMAIN-SUFFIX,ccbleasing.com,DIRECT
+DOMAIN-SUFFIX,ccblife-test.com.cn,DIRECT
+DOMAIN-SUFFIX,ccbtrust.com.cn,DIRECT
+DOMAIN-SUFFIX,ccbxt.com,DIRECT
+DOMAIN-SUFFIX,citic,DIRECT
+DOMAIN-SUFFIX,xn--fiq64b,DIRECT
+DOMAIN-SUFFIX,cfc108.com,DIRECT
+DOMAIN-SUFFIX,chinaamc.com,DIRECT
+DOMAIN-SUFFIX,citic-prudential.com.cn,DIRECT
+DOMAIN-SUFFIX,citiccapital.com,DIRECT
+DOMAIN-SUFFIX,citiciam.com,DIRECT
+DOMAIN-SUFFIX,citicifh.com,DIRECT
+DOMAIN-SUFFIX,citicprufunds.com.cn,DIRECT
+DOMAIN-SUFFIX,citicsf.com,DIRECT
+DOMAIN-SUFFIX,clsa.com,DIRECT
+DOMAIN-SUFFIX,8008205555.cn,DIRECT
+DOMAIN-SUFFIX,cignacmb-ipmi.com,DIRECT
+DOMAIN-SUFFIX,cignacmb.com,DIRECT
+DOMAIN-SUFFIX,cignacmbamc.com,DIRECT
+DOMAIN-SUFFIX,cmb-leasing.com,DIRECT
+DOMAIN-SUFFIX,cmbchina.biz,DIRECT
+DOMAIN-SUFFIX,cmbuat.com,DIRECT
+DOMAIN-SUFFIX,cmf.biz,DIRECT
+DOMAIN-SUFFIX,cmf.ltd,DIRECT
+DOMAIN-SUFFIX,cmfchina.com,DIRECT
+DOMAIN-SUFFIX,cmfunds.cn,DIRECT
+DOMAIN-SUFFIX,test-cignacmb.com,DIRECT
+DOMAIN-SUFFIX,joying.com,DIRECT
+DOMAIN-SUFFIX,hsbcqh.com.cn,DIRECT
+DOMAIN-SUFFIX,hsbcinsurance.com.cn,DIRECT
+DOMAIN-SUFFIX,icbc,DIRECT
+DOMAIN-SUFFIX,icbccstz.com.cn,DIRECT
+DOMAIN-SUFFIX,icbcina.com,DIRECT
+DOMAIN-SUFFIX,icbcmanila.com.cn,DIRECT
+DOMAIN-SUFFIX,icbcstandard.com,DIRECT
+DOMAIN-SUFFIX,icbcstandardbank.com,DIRECT
+DOMAIN-SUFFIX,icbcstandardresources.com,DIRECT
+DOMAIN-SUFFIX,icbcstandardsecurities.com,DIRECT
+DOMAIN-SUFFIX,chinaunionpay.com,DIRECT
+DOMAIN-SUFFIX,chinaunionpay.com.cn,DIRECT
+DOMAIN-SUFFIX,chinaunionpay.net,DIRECT
+DOMAIN-SUFFIX,unionpayintl.cn,DIRECT
+DOMAIN-SUFFIX,unionpayintl.com,DIRECT
+DOMAIN-SUFFIX,bsb.com.cn,DIRECT
+DOMAIN-SUFFIX,ibangbank.com,DIRECT
+DOMAIN-SUFFIX,whccb.com,DIRECT
+DOMAIN-SUFFIX,kcbebank.com,DIRECT
+DOMAIN-SUFFIX,shrbank.com,DIRECT
+DOMAIN-SUFFIX,ms-bank.cn,DIRECT
+DOMAIN-SUFFIX,tctpwebankcdn.net,DIRECT
+DOMAIN-SUFFIX,csxbank.com,DIRECT
+DOMAIN-SUFFIX,fbank.com,DIRECT
+DOMAIN-SUFFIX,zgcbank.com,DIRECT
+DOMAIN-SUFFIX,onebank.com.cn,DIRECT
+DOMAIN-SUFFIX,wegobank.cn,DIRECT
+DOMAIN-SUFFIX,kshbank.cn,DIRECT
+DOMAIN-SUFFIX,xa-bank.com,DIRECT
+DOMAIN-SUFFIX,newupbank.com,DIRECT
+DOMAIN-SUFFIX,ymbank.com,DIRECT
+DOMAIN-SUFFIX,wxsbank.com,DIRECT
+
+[Host]
+# 原作 nameserver-policy 转换；精确根域名和通配子域分别声明。
+# 指定 DNS，不固定银行服务器 IP；其余域名继续沿用主配置 DNS。
+icbc.com.cn = server:system
+*.icbc.com.cn = server:system
+95588.com = server:system
+*.95588.com = server:system
+95588.com.cn = server:system
+*.95588.com.cn = server:system
+dccnet.com.cn = server:system
+*.dccnet.com.cn = server:system
+icbccs.com.cn = server:system
+*.icbccs.com.cn = server:system
+abchina.com = server:system
+*.abchina.com = server:system
+abchina.com.cn = server:system
+*.abchina.com.cn = server:system
+95599.cn = server:system
+*.95599.cn = server:system
+boc.cn = server:system
+*.boc.cn = server:system
+bankofchina.com = server:system
+*.bankofchina.com = server:system
+bank-of-china.com = server:system
+*.bank-of-china.com = server:system
+95566.cn = server:system
+*.95566.cn = server:system
+bocservices.com.cn = server:system
+*.bocservices.com.cn = server:system
+ccb.com = server:system
+*.ccb.com = server:system
+ccb.cn = server:system
+*.ccb.cn = server:system
+ccb.com.cn = server:system
+*.ccb.com.cn = server:system
+95533.com = server:system
+*.95533.com = server:system
+bankcomm.com = server:system
+*.bankcomm.com = server:system
+bankcomm.cn = server:system
+*.bankcomm.cn = server:system
+95559.com.cn = server:system
+*.95559.com.cn = server:system
+psbc.com = server:system
+*.psbc.com = server:system
+95580.com = server:system
+*.95580.com = server:system
+cmbchina.com = server:system
+*.cmbchina.com = server:system
+cmbchina.cn = server:system
+*.cmbchina.cn = server:system
+cmbimg.com = server:system
+*.cmbimg.com = server:system
+cmbimg.cn = server:system
+*.cmbimg.cn = server:system
+cmbt.cn = server:system
+*.cmbt.cn = server:system
+cmburl.cn = server:system
+*.cmburl.cn = server:system
+95555.com = server:system
+*.95555.com = server:system
+8008205555.com = server:system
+*.8008205555.com = server:system
+spdb.com.cn = server:system
+*.spdb.com.cn = server:system
+spdbccc.com.cn = server:system
+*.spdbccc.com.cn = server:system
+95528.com.cn = server:system
+*.95528.com.cn = server:system
+citicbank.com = server:system
+*.citicbank.com = server:system
+ecitic.com = server:system
+*.ecitic.com = server:system
+95558.com = server:system
+*.95558.com = server:system
+cebbank.com = server:system
+*.cebbank.com = server:system
+95595.com = server:system
+*.95595.com = server:system
+hxb.com.cn = server:system
+*.hxb.com.cn = server:system
+95577.com = server:system
+*.95577.com = server:system
+cmbc.com.cn = server:system
+*.cmbc.com.cn = server:system
+95568.com = server:system
+*.95568.com = server:system
+cgbchina.com.cn = server:system
+*.cgbchina.com.cn = server:system
+95508.com = server:system
+*.95508.com = server:system
+pingan.com = server:system
+*.pingan.com = server:system
+pingan.com.cn = server:system
+*.pingan.com.cn = server:system
+pingan.cn = server:system
+*.pingan.cn = server:system
+sdb.com.cn = server:system
+*.sdb.com.cn = server:system
+1qianbao.com = server:system
+*.1qianbao.com = server:system
+yqb.com = server:system
+*.yqb.com = server:system
+cib.com.cn = server:system
+*.cib.com.cn = server:system
+cibfintech.com = server:system
+*.cibfintech.com = server:system
+95561.com.cn = server:system
+*.95561.com.cn = server:system
+czbank.com = server:system
+*.czbank.com = server:system
+cbhb.com.cn = server:system
+*.cbhb.com.cn = server:system
+hfbank.com.cn = server:system
+*.hfbank.com.cn = server:system
+bankofbeijing.com.cn = server:system
+*.bankofbeijing.com.cn = server:system
+bosc.cn = server:system
+*.bosc.cn = server:system
+bankofshanghai.com = server:system
+*.bankofshanghai.com = server:system
+jsbchina.cn = server:system
+*.jsbchina.cn = server:system
+nbcb.com.cn = server:system
+*.nbcb.com.cn = server:system
+hzbank.com.cn = server:system
+*.hzbank.com.cn = server:system
+njcb.com.cn = server:system
+*.njcb.com.cn = server:system
+bocd.com.cn = server:system
+*.bocd.com.cn = server:system
+hsbank.com.cn = server:system
+*.hsbank.com.cn = server:system
+cscb.cn = server:system
+*.cscb.cn = server:system
+qdccb.com = server:system
+*.qdccb.com = server:system
+gzcb.com.cn = server:system
+*.gzcb.com.cn = server:system
+cqcbank.com = server:system
+*.cqcbank.com = server:system
+jlbank.com.cn = server:system
+*.jlbank.com.cn = server:system
+srcb.com = server:system
+*.srcb.com = server:system
+bjrcb.com = server:system
+*.bjrcb.com = server:system
+grcbank.com = server:system
+*.grcbank.com = server:system
+cdrcb.com = server:system
+*.cdrcb.com = server:system
+cdrcbank.com = server:system
+*.cdrcbank.com = server:system
+cqrcb.com = server:system
+*.cqrcb.com = server:system
+webank.com = server:system
+*.webank.com = server:system
+webankcdn.net = server:system
+*.webankcdn.net = server:system
+wbweilicai.com = server:system
+*.wbweilicai.com = server:system
+mybank.cn = server:system
+*.mybank.cn = server:system
+aibank.com = server:system
+*.aibank.com = server:system
+xwbank.com = server:system
+*.xwbank.com = server:system
+z-bank.com = server:system
+*.z-bank.com = server:system
+yillionbank.com = server:system
+*.yillionbank.com = server:system
+suningbank.com = server:system
+*.suningbank.com = server:system
+hsbc.com.cn = server:system
+*.hsbc.com.cn = server:system
+hsbcfts.com.cn = server:system
+*.hsbcfts.com.cn = server:system
+standardchartered.com.cn = server:system
+*.standardchartered.com.cn = server:system
+citibank.com.cn = server:system
+*.citibank.com.cn = server:system
+hangseng.com.cn = server:system
+*.hangseng.com.cn = server:system
+hkbea.com.cn = server:system
+*.hkbea.com.cn = server:system
+dbs.com.cn = server:system
+*.dbs.com.cn = server:system
+unionpay.com = server:system
+*.unionpay.com = server:system
+unionpay.net = server:system
+*.unionpay.net = server:system
+unionpaysecure.com = server:system
+*.unionpaysecure.com = server:system
+95516.com = server:system
+*.95516.com = server:system
+95516.net = server:system
+*.95516.net = server:system
+chinapay.com = server:system
+*.chinapay.com = server:system
+chinaums.com = server:system
+*.chinaums.com = server:system
+cup.com.cn = server:system
+*.cup.com.cn = server:system
+cup62.cn = server:system
+*.cup62.cn = server:system
+alipay.com = server:system
+*.alipay.com = server:system
+alipay.cn = server:system
+*.alipay.cn = server:system
+alipayobjects.com = server:system
+*.alipayobjects.com = server:system
+antfin.com = server:system
+*.antfin.com = server:system
+antgroup.com = server:system
+*.antgroup.com = server:system
+tenpay.com = server:system
+*.tenpay.com = server:system
+wechatpay.cn = server:system
+*.wechatpay.cn = server:system
+jdpay.com = server:system
+*.jdpay.com = server:system
+wangyin.com = server:system
+*.wangyin.com = server:system
+chinabank.com.cn = server:system
+*.chinabank.com.cn = server:system
+epcc.com.cn = server:system
+*.epcc.com.cn = server:system
+netsunion.com = server:system
+*.netsunion.com = server:system
+cfca.com.cn = server:system
+*.cfca.com.cn = server:system
+pbc.gov.cn = server:system
+*.pbc.gov.cn = server:system
+pbccrc.org.cn = server:system
+*.pbccrc.org.cn = server:system
+pbcdci.cn = server:system
+*.pbcdci.cn = server:system
+eastmoney.com = server:system
+*.eastmoney.com = server:system
+1234567.com.cn = server:system
+*.1234567.com.cn = server:system
+10jqka.com.cn = server:system
+*.10jqka.com.cn = server:system
+hexin.cn = server:system
+*.hexin.cn = server:system
+htsc.com.cn = server:system
+*.htsc.com.cn = server:system
+zhangle.com = server:system
+*.zhangle.com = server:system
+gtja.com = server:system
+*.gtja.com = server:system
+gf.com.cn = server:system
+*.gf.com.cn = server:system
+cmschina.com.cn = server:system
+*.cmschina.com.cn = server:system
+newone.com.cn = server:system
+*.newone.com.cn = server:system
+citics.com = server:system
+*.citics.com = server:system
+csc108.com = server:system
+*.csc108.com = server:system
+chinastock.com.cn = server:system
+*.chinastock.com.cn = server:system
+swhysc.com = server:system
+*.swhysc.com = server:system
+htsec.com = server:system
+*.htsec.com = server:system
+guosen.com.cn = server:system
+*.guosen.com.cn = server:system
+xyzq.com.cn = server:system
+*.xyzq.com.cn = server:system
+xyzq.cn = server:system
+*.xyzq.cn = server:system
+cicc.com = server:system
+*.cicc.com = server:system
+ciccwm.com = server:system
+*.ciccwm.com = server:system
+danjuanfunds.com = server:system
+*.danjuanfunds.com = server:system
+bocfullertonbank.com = server:system
+*.bocfullertonbank.com = server:system
+bocamchina.com = server:system
+*.bocamchina.com = server:system
+bocaviation.com = server:system
+*.bocaviation.com = server:system
+boccfc.cc = server:system
+*.boccfc.cc = server:system
+boccfc.cn = server:system
+*.boccfc.cn = server:system
+bocgi.com = server:system
+*.bocgi.com = server:system
+bocgins.com = server:system
+*.bocgins.com = server:system
+bocichina.cn = server:system
+*.bocichina.cn = server:system
+bocichina.com = server:system
+*.bocichina.com = server:system
+bocichina.com.cn = server:system
+*.bocichina.com.cn = server:system
+bocifunds.cn = server:system
+*.bocifunds.cn = server:system
+bocifunds.com = server:system
+*.bocifunds.com = server:system
+bocifunds.com.cn = server:system
+*.bocifunds.com.cn = server:system
+bocigroup.com = server:system
+*.bocigroup.com = server:system
+bocim.com = server:system
+*.bocim.com = server:system
+ccb-life.com.cn = server:system
+*.ccb-life.com.cn = server:system
+ccbcos.com = server:system
+*.ccbcos.com = server:system
+ccbfund.cn = server:system
+*.ccbfund.cn = server:system
+ccbfund.com = server:system
+*.ccbfund.com = server:system
+ccbfund.com.cn = server:system
+*.ccbfund.com.cn = server:system
+ccbfutures.cn = server:system
+*.ccbfutures.cn = server:system
+ccbfutures.com = server:system
+*.ccbfutures.com = server:system
+ccbleasing.com = server:system
+*.ccbleasing.com = server:system
+ccblife-test.com.cn = server:system
+*.ccblife-test.com.cn = server:system
+ccbtrust.com.cn = server:system
+*.ccbtrust.com.cn = server:system
+ccbxt.com = server:system
+*.ccbxt.com = server:system
+citic = server:system
+*.citic = server:system
+xn--fiq64b = server:system
+*.xn--fiq64b = server:system
+cfc108.com = server:system
+*.cfc108.com = server:system
+chinaamc.com = server:system
+*.chinaamc.com = server:system
+citic-prudential.com.cn = server:system
+*.citic-prudential.com.cn = server:system
+citiccapital.com = server:system
+*.citiccapital.com = server:system
+citiciam.com = server:system
+*.citiciam.com = server:system
+citicifh.com = server:system
+*.citicifh.com = server:system
+citicprufunds.com.cn = server:system
+*.citicprufunds.com.cn = server:system
+citicsf.com = server:system
+*.citicsf.com = server:system
+clsa.com = server:system
+*.clsa.com = server:system
+8008205555.cn = server:system
+*.8008205555.cn = server:system
+cignacmb-ipmi.com = server:system
+*.cignacmb-ipmi.com = server:system
+cignacmb.com = server:system
+*.cignacmb.com = server:system
+cignacmbamc.com = server:system
+*.cignacmbamc.com = server:system
+cmb-leasing.com = server:system
+*.cmb-leasing.com = server:system
+cmbchina.biz = server:system
+*.cmbchina.biz = server:system
+cmbuat.com = server:system
+*.cmbuat.com = server:system
+cmf.biz = server:system
+*.cmf.biz = server:system
+cmf.ltd = server:system
+*.cmf.ltd = server:system
+cmfchina.com = server:system
+*.cmfchina.com = server:system
+cmfunds.cn = server:system
+*.cmfunds.cn = server:system
+test-cignacmb.com = server:system
+*.test-cignacmb.com = server:system
+joying.com = server:system
+*.joying.com = server:system
+hsbcqh.com.cn = server:system
+*.hsbcqh.com.cn = server:system
+hsbcinsurance.com.cn = server:system
+*.hsbcinsurance.com.cn = server:system
+icbc = server:system
+*.icbc = server:system
+icbccstz.com.cn = server:system
+*.icbccstz.com.cn = server:system
+icbcina.com = server:system
+*.icbcina.com = server:system
+icbcmanila.com.cn = server:system
+*.icbcmanila.com.cn = server:system
+icbcstandard.com = server:system
+*.icbcstandard.com = server:system
+icbcstandardbank.com = server:system
+*.icbcstandardbank.com = server:system
+icbcstandardresources.com = server:system
+*.icbcstandardresources.com = server:system
+icbcstandardsecurities.com = server:system
+*.icbcstandardsecurities.com = server:system
+chinaunionpay.com = server:system
+*.chinaunionpay.com = server:system
+chinaunionpay.com.cn = server:system
+*.chinaunionpay.com.cn = server:system
+chinaunionpay.net = server:system
+*.chinaunionpay.net = server:system
+unionpayintl.cn = server:system
+*.unionpayintl.cn = server:system
+unionpayintl.com = server:system
+*.unionpayintl.com = server:system
+bsb.com.cn = server:system
+*.bsb.com.cn = server:system
+ibangbank.com = server:system
+*.ibangbank.com = server:system
+whccb.com = server:system
+*.whccb.com = server:system
+kcbebank.com = server:system
+*.kcbebank.com = server:system
+shrbank.com = server:system
+*.shrbank.com = server:system
+ms-bank.cn = server:system
+*.ms-bank.cn = server:system
+tctpwebankcdn.net = server:system
+*.tctpwebankcdn.net = server:system
+csxbank.com = server:system
+*.csxbank.com = server:system
+fbank.com = server:system
+*.fbank.com = server:system
+zgcbank.com = server:system
+*.zgcbank.com = server:system
+onebank.com.cn = server:system
+*.onebank.com.cn = server:system
+wegobank.cn = server:system
+*.wegobank.cn = server:system
+kshbank.cn = server:system
+*.kshbank.cn = server:system
+xa-bank.com = server:system
+*.xa-bank.com = server:system
+newupbank.com = server:system
+*.newupbank.com = server:system
+ymbank.com = server:system
+*.ymbank.com = server:system
+wxsbank.com = server:system
+*.wxsbank.com = server:system
+
+[Mitm]
+# 仅有排除项，不申请解密任何域名，不需要安装新证书。
+# 将 Stash -domain:* 转为 Loon 原生 -domain，排除根域名及子域名。
+hostname = -icbc.com.cn,-*.icbc.com.cn,-95588.com,-*.95588.com,-95588.com.cn,-*.95588.com.cn,-dccnet.com.cn,-*.dccnet.com.cn,-icbccs.com.cn,-*.icbccs.com.cn,-abchina.com,-*.abchina.com,-abchina.com.cn,-*.abchina.com.cn,-95599.cn,-*.95599.cn,-boc.cn,-*.boc.cn,-bankofchina.com,-*.bankofchina.com,-bank-of-china.com,-*.bank-of-china.com,-95566.cn,-*.95566.cn,-bocservices.com.cn,-*.bocservices.com.cn,-ccb.com,-*.ccb.com,-ccb.cn,-*.ccb.cn,-ccb.com.cn,-*.ccb.com.cn,-95533.com,-*.95533.com,-bankcomm.com,-*.bankcomm.com,-bankcomm.cn,-*.bankcomm.cn,-95559.com.cn,-*.95559.com.cn,-psbc.com,-*.psbc.com,-95580.com,-*.95580.com,-cmbchina.com,-*.cmbchina.com,-cmbchina.cn,-*.cmbchina.cn,-cmbimg.com,-*.cmbimg.com,-cmbimg.cn,-*.cmbimg.cn,-cmbt.cn,-*.cmbt.cn,-cmburl.cn,-*.cmburl.cn,-95555.com,-*.95555.com,-8008205555.com,-*.8008205555.com,-spdb.com.cn,-*.spdb.com.cn,-spdbccc.com.cn,-*.spdbccc.com.cn,-95528.com.cn,-*.95528.com.cn,-citicbank.com,-*.citicbank.com,-ecitic.com,-*.ecitic.com,-95558.com,-*.95558.com,-cebbank.com,-*.cebbank.com,-95595.com,-*.95595.com,-hxb.com.cn,-*.hxb.com.cn,-95577.com,-*.95577.com,-cmbc.com.cn,-*.cmbc.com.cn,-95568.com,-*.95568.com,-cgbchina.com.cn,-*.cgbchina.com.cn,-95508.com,-*.95508.com,-pingan.com,-*.pingan.com,-pingan.com.cn,-*.pingan.com.cn,-pingan.cn,-*.pingan.cn,-sdb.com.cn,-*.sdb.com.cn,-1qianbao.com,-*.1qianbao.com,-yqb.com,-*.yqb.com,-cib.com.cn,-*.cib.com.cn,-cibfintech.com,-*.cibfintech.com,-95561.com.cn,-*.95561.com.cn,-czbank.com,-*.czbank.com,-cbhb.com.cn,-*.cbhb.com.cn,-hfbank.com.cn,-*.hfbank.com.cn,-bankofbeijing.com.cn,-*.bankofbeijing.com.cn,-bosc.cn,-*.bosc.cn,-bankofshanghai.com,-*.bankofshanghai.com,-jsbchina.cn,-*.jsbchina.cn,-nbcb.com.cn,-*.nbcb.com.cn,-hzbank.com.cn,-*.hzbank.com.cn,-njcb.com.cn,-*.njcb.com.cn,-bocd.com.cn,-*.bocd.com.cn,-hsbank.com.cn,-*.hsbank.com.cn,-cscb.cn,-*.cscb.cn,-qdccb.com,-*.qdccb.com,-gzcb.com.cn,-*.gzcb.com.cn,-cqcbank.com,-*.cqcbank.com,-jlbank.com.cn,-*.jlbank.com.cn,-srcb.com,-*.srcb.com,-bjrcb.com,-*.bjrcb.com,-grcbank.com,-*.grcbank.com,-cdrcb.com,-*.cdrcb.com,-cdrcbank.com,-*.cdrcbank.com,-cqrcb.com,-*.cqrcb.com,-webank.com,-*.webank.com,-webankcdn.net,-*.webankcdn.net,-wbweilicai.com,-*.wbweilicai.com,-mybank.cn,-*.mybank.cn,-aibank.com,-*.aibank.com,-xwbank.com,-*.xwbank.com,-z-bank.com,-*.z-bank.com,-yillionbank.com,-*.yillionbank.com,-suningbank.com,-*.suningbank.com,-hsbc.com.cn,-*.hsbc.com.cn,-hsbcfts.com.cn,-*.hsbcfts.com.cn,-standardchartered.com.cn,-*.standardchartered.com.cn,-citibank.com.cn,-*.citibank.com.cn,-hangseng.com.cn,-*.hangseng.com.cn,-hkbea.com.cn,-*.hkbea.com.cn,-dbs.com.cn,-*.dbs.com.cn,-unionpay.com,-*.unionpay.com,-unionpay.net,-*.unionpay.net,-unionpaysecure.com,-*.unionpaysecure.com,-95516.com,-*.95516.com,-95516.net,-*.95516.net,-chinapay.com,-*.chinapay.com,-chinaums.com,-*.chinaums.com,-cup.com.cn,-*.cup.com.cn,-cup62.cn,-*.cup62.cn,-alipay.com,-*.alipay.com,-alipay.cn,-*.alipay.cn,-alipayobjects.com,-*.alipayobjects.com,-antfin.com,-*.antfin.com,-antgroup.com,-*.antgroup.com,-tenpay.com,-*.tenpay.com,-wechatpay.cn,-*.wechatpay.cn,-jdpay.com,-*.jdpay.com,-wangyin.com,-*.wangyin.com,-chinabank.com.cn,-*.chinabank.com.cn,-epcc.com.cn,-*.epcc.com.cn,-netsunion.com,-*.netsunion.com,-cfca.com.cn,-*.cfca.com.cn,-pbc.gov.cn,-*.pbc.gov.cn,-pbccrc.org.cn,-*.pbccrc.org.cn,-pbcdci.cn,-*.pbcdci.cn,-eastmoney.com,-*.eastmoney.com,-1234567.com.cn,-*.1234567.com.cn,-10jqka.com.cn,-*.10jqka.com.cn,-hexin.cn,-*.hexin.cn,-htsc.com.cn,-*.htsc.com.cn,-zhangle.com,-*.zhangle.com,-gtja.com,-*.gtja.com,-gf.com.cn,-*.gf.com.cn,-cmschina.com.cn,-*.cmschina.com.cn,-newone.com.cn,-*.newone.com.cn,-citics.com,-*.citics.com,-csc108.com,-*.csc108.com,-chinastock.com.cn,-*.chinastock.com.cn,-swhysc.com,-*.swhysc.com,-htsec.com,-*.htsec.com,-guosen.com.cn,-*.guosen.com.cn,-xyzq.com.cn,-*.xyzq.com.cn,-xyzq.cn,-*.xyzq.cn,-cicc.com,-*.cicc.com,-ciccwm.com,-*.ciccwm.com,-danjuanfunds.com,-*.danjuanfunds.com
+
+# v1.0 / 2026-12-12：首次适配；保留四层处理，分类兜底改静态快照。
+# Stash 参数界面未迁移；安装与实际银行 App 检测结果待 Loon 真机确认。
+
+# 以下许可仅适用于使用的 v2fly/domain-list-community 分类数据，不替代原作说明。
+# MIT License
+#
+# Copyright (c) 2018-2019 V2Ray
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
