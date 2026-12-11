@@ -1,0 +1,14 @@
+{
+  "adapter_version": "1.0",
+  "published_date": "2026-12-12",
+  "upstream_repository": "xingjiu29/Taobao",
+  "upstream_branch": "main",
+  "upstream_sha": "e05a30779bbbdeba50520417ee3636e797f31d64",
+  "source_sha256": {
+    "Taobao.sgmodule": "41602e865df6531a5ad49965a7018d7395d5688f0f4a13f060f59e980d9a721d",
+    "Taobao.plugin": "e56927523239a336e634e0a97114f14fb8a818ab12963aac6a76ed07851c939f",
+    "Taobao.js": "3b6bda191ce7ca392bbafcfa2ea12ad50026802bb72534ba1fc27445e4312b02",
+    "TaobaoBadge.js": "8496707d87a743274fa187f8cd274ab43d543cc85dfcd9a1a09769e25472fd84",
+    "TaobaoGlobal.js": "1f796e004bd5e39eb1bfa5ef08649bdbbb50b10cdcbd71ef48acefcc05560420"
+  }
+}
