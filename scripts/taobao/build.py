@@ -36,7 +36,7 @@ for line in sections['Script']:
 assert [r['file'] for r in scriptrows]==['Taobao.js']*5+['TaobaoBadge.js','TaobaoGlobal.js','TaobaoGlobal.js'], '上游脚本顺序或数量变化，需要重新审核分派逻辑'
 assert [r['phase'] for r in scriptrows]==['request']+['response']*7
 
-shim=r'''// 淘宝去广告 Stash 适配候选 v1.0 / 2026-12-12
+shim=r'''// 淘宝去广告 Stash 适配 v1.0 / 2026-12-12
 // 原作者：杏九 xingjiu29/Taobao；三个原始脚本完整嵌入独立函数作用域。
 // 来源快照：SOURCE_SHA
 // 适配：统一入口，捕获阶段结果后按 main -> global 顺序处理同一正文，最后仅调用一次 Stash $done。
@@ -126,8 +126,8 @@ class Dumper(yaml.SafeDumper):pass
 Dumper.add_representer(Literal,lambda d,v:d.represent_scalar('tag:yaml.org,2002:str',v,style='|'))
 provider='Garry-Taobao-v'+VERSION
 doc={
- 'name':f'淘宝去广告｜Stash 原生适配 v{VERSION}（候选）',
- 'desc':'故障修正候选。保留原作全部处理和19个隐藏开关；协议规则同时排除TLS与HTTP，避免将可处理的HTTP流量拒绝。参数以JSON传递，显式设置JSC及正文上限；实际隐藏效果待真机复测。请先停用其他淘宝覆写。需要Stash 5.1.0+及已信任的MitM证书。',
+ 'name':f'淘宝去广告｜Stash 原生适配 v{VERSION}',
+ 'desc':'故障修正版。保留原作全部处理和19个隐藏开关；协议规则同时排除TLS与HTTP，避免将可处理的HTTP流量拒绝。参数以JSON传递，显式设置JSC及正文上限；实际隐藏效果待真机复测。请先停用其他淘宝覆写。需要Stash 5.1.0+及已信任的MitM证书。',
  'author':'杏九（原作）；Garry（Stash 适配）',
  'homepage':'https://github.com/xingjiu29/Taobao',
  'icon':'https://raw.githubusercontent.com/xingjiu29/Taobao/'+SHA+'/IMG_1502.png',
@@ -145,7 +145,7 @@ doc={
  },
  'script-providers':{provider:{'interval':86400,'payload':Literal(shim)}}
 }
-intro='# 淘宝去广告 Stash 原生适配候选 v1.0\n# 上游快照：'+SHA+'\n# 对应上游介绍的淘宝 V10.70.0；实际新版本及服务端差异须真机验证。\n# 原脚本完整内置；不从远程更新覆盖本适配入口。\n# 请勿同时启用其他淘宝去广告覆写；不包含个人证书、订阅和账户数据。\n'
+intro='# 淘宝去广告 Stash 原生适配 v1.0\n# 上游快照：'+SHA+'\n# 对应上游介绍的淘宝 V10.70.0；实际新版本及服务端差异须真机验证。\n# 原脚本完整内置；不从远程更新覆盖本适配入口。\n# 请勿同时启用其他淘宝去广告覆写；不包含个人证书、订阅和账户数据。\n'
 intro=intro.replace('v1.0','v'+VERSION)
 target=OUT/f'Taobao-Stash-v{VERSION}.stoverride'
 target.write_text(intro+yaml.dump(doc,Dumper=Dumper,allow_unicode=True,sort_keys=False,width=100000))
