@@ -1,0 +1,12 @@
+{
+  "adapter_version": "1.3",
+  "published_date": "2026-12-12",
+  "upstream_repository": "Hey-sayiwanna/Surge-Modules",
+  "upstream_sha": "73f4aac7853cc4b31261787314cfb1796629276c",
+  "source_sha256": {
+    "JDPure.sgmodule": "42b2db15c8a16cfcac69ce7df0b57bdd876239d3997b4f6e526ddf5359c1329a",
+    "JDPure.plugin": "a892eb95accbd2609d92d6f821ec71b5a72088c64d5f905f66db3fd93de3076f",
+    "JD/JDPure.v18.js": "3f74e6bfe59c2b000b662f7240683383d26be05650f5743ef9579808d2283741"
+  },
+  "settings_sha256": "5cb1b7f194ab03acc6d0645c208c9147175ec3a37b13ac62eed7a120ba5bade9"
+}
