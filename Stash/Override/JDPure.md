@@ -1,13 +1,15 @@
-# 京东 / 京东外卖｜Stash 原生适配 v1.3
+# 京东 / 京东外卖｜Stash 原生适配 v1.4
+
+本页为待审核修复候选，main 固定入口暂未替换。试用地址：https://raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/fix-stash-shopping-compat/Stash/Override/JDPure.stoverride
 
 更新日期：2026-12-12（北京时间）
 
 固定导入地址：
 https://raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/main/Stash/Override/JDPure.stoverride
 
-原作者：Hey-sayiwanna。原模块 JDPure v19、原脚本文件 JDPure.v18.js。本仓库适配版本独立编号，v1.3 为按完整原作重新核对后的候选。适用 Stash 5.1.0 及以上正式版；原作者注明的 App 基线为京东 16.2.0、京东外卖 16.1.83。
+原作者：Hey-sayiwanna。原模块 JDPure v19、原脚本文件 JDPure.v18.js。本仓库适配版本独立编号，v1.4 为根据购物车故障反馈制作的修正候选。适用 Stash 5.1.0 及以上正式版；原作者注明的 App 基线为京东 16.2.0、京东外卖 16.1.83。
 
-当前状态：来源、完整结构与 21 项脚本行为模拟检查通过；尚未执行 Stash 原生解析器和京东真机验证，不将候选标为效果已验证的正式成品。
+当前状态：来源、完整结构与 22 项脚本行为模拟检查通过；尚未执行 Stash 原生解析器和京东真机验证，不将候选标为效果已验证的正式成品。
 
 ## 1. 安装和三个开关
 
@@ -22,8 +24,8 @@ https://raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/main/Stash/Override/JD
 ## 2. 保留的功能与区别
 
 1. 承接原作对开屏、弹窗、首页营销楼层、搜索推广、消息、购物车、我的、商品详情、订单 / 支付完成、秒送与京东外卖页面的处理。底栏「逛」等原作者注明由客户端写死的项目沿用原有限制。
-2. 38 条规则按原作顺序保留。`DEST-PORT` 转为 Stash 的 `DST-PORT`，规则协议判断由 `HTTPS` 转为 `TLS`，仅去掉 Surge 的 `extended-matching`。保留当前 Stash 支持的 `REJECT-NO-DROP` 与 19 条合法 `pre-matching`；协议判断不加提前匹配。
-3. 两条“443 且非 TLS”限制仅针对 `api.m.jd.com`、`beta-api.m.jd.com`。保持原作对 `api-ai.jd.com` 的例外，不扩展到整个 `jd.com`。TLS 的嗅探与实际回退时机仍需在 Stash 上实测，不能保证与 Surge 完全相同。
+2. 38 条规则按原作顺序保留。`DEST-PORT` 转为 Stash 的 `DST-PORT`，规则协议判断由“非 HTTPS”转为“既非 TLS 也非 HTTP”，仅去掉 Surge 的 `extended-matching`。保留当前 Stash 支持的 `REJECT-NO-DROP` 与 19 条合法 `pre-matching`；协议判断不加提前匹配。
+3. 两条“443 且既非 TLS 也非 HTTP”限制仅针对 `api.m.jd.com`、`beta-api.m.jd.com`。保持原作对 `api-ai.jd.com` 的例外，不扩展到整个 `jd.com`。TLS 的嗅探与实际回退时机仍需在 Stash 上实测，不能保证与 Surge 完全相同。
 4. 13 份 Map Local 内容完整转为原生 `http.mock`，包括原始成功 JSON、空页面和 1×1 PNG；6 条请求头删除转为 `request-del`；25 个 MitM 主机和调试域名 Host 映射保留。对这 25 个主机的 80 端口显式启用 HTTP 引擎，使原作 HTTP 匹配也能进入处理，不启用全网端口接管。
 5. 两条响应触发器继续执行作者原脚本，保留正文大小上限与超时，使用 Stash 的 JSC 引擎。三个 Stash 参数通过 JSON 字符串传入，原脚本原生解析这些键。
 6. 设置页单独使用本仓库编写的 Stash 脚本，内置于覆写；保留三个开关及原作 `JDPure_settings` 存储键，便于承接旧设置。保存后回读核验；恢复默认写入空字符串，符合 Stash 仅接收字符串的接口约定，避开原作传 `null` 的差异；存储失败显示失败，不虚报成功。不清理其他插件的数据。
@@ -40,7 +42,7 @@ https://raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/main/Stash/Override/JD
 ## 4. 验证与故障反馈
 
 1. 已核对三份源文件的 SHA-256、固定提交、完整重建、规则顺序、原始 mock 内容、参数引用、脚本触发器和解密范围。来源和适配锁定信息见 [upstream.lock.json](../../scripts/jdpure/upstream.lock.json)。
-2. 21 项模拟检查覆盖设置页脚本语法、参数保存、回读、恢复默认、存储失败、旧值优先级、特价 / 新品 / 钱包开关、首页商品、开屏、商品详情局部删除、普通推荐流保留、购物车商品和金额、订单与支付字段、设置入口、H5 页面和异常响应放行。测试仅使用虚构数据，不访问京东账户。
+2. 22 项模拟检查覆盖设置页脚本语法、参数保存、回读、恢复默认、存储失败、旧值优先级、特价 / 新品 / 钱包开关、首页商品、开屏、商品详情局部删除、普通推荐流保留、购物车商品和金额、订单与支付字段、设置入口、H5 页面和异常响应放行。测试仅使用虚构数据，不访问京东账户。
 3. 尚未验证 Stash 的原生导入、设备上的协议嗅探与回退、实际接口加密 / 压缩、页面缓存和远程脚本资源加载。模拟测试无法替代这些检查。
 4. 手机验收顺序：Stash 能连接 → 远程脚本能下载 → 首页 / 搜索 / 消息 / 我的 → 三个开关保存和恢复默认 → 商品详情 / 购物车 / 订单与支付选项 → 京东外卖或秒送（使用时再测）。无需为测试实际付款。
 5. 报错时提供完整错误文本；去广告效果不足时说明具体页面、App 版本和开关状态；页面卡住时说明打开路径、等待时间及是否仅发生在冷启动。不要分享 Cookie、完整请求参数、订单、地址或支付信息。
@@ -59,3 +61,12 @@ https://raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/main/Stash/Override/JD
 2. Stash 依据：[规则类型](https://stash.wiki/rules/rule-types)、[HTTP 改写](https://stash.wiki/http-engine/rewrite)、[脚本接口](https://stash.wiki/script/syntax-and-interface)、[HTTP 脚本](https://stash.wiki/script/rewrite-requests)、[脚本资源](https://stash.wiki/script/manage-script)、[覆写参数](https://stash.wiki/configuration/override)、[Hosts](https://stash.wiki/features/hosts)、[App Store 正式版](https://apps.apple.com/us/app/stash-rule-based-proxy/id1596063349)。
 3. 重建、验证与源码文件分工见 [维护说明](../../scripts/jdpure/README.md)。只维护这一份固定入口，旧内容由 Git 提交历史追溯。
 4. v1.3 / 2026-12-12：从作者固定快照重建京东 Stash 适配，补齐规则与参数，独立实现 Stash 设置页，锁定原脚本，新增维护和验证工具；仅改京东相关文件。真机结果待 Garry 反馈。
+
+## 7. v1.4 故障修正候选 / 2026-12-12
+
+1. 用户报告 v1.3 打开购物车提示访问人数过多；停用京东覆写并重连 Stash 后恢复，已确认与覆写启用状态相关。具体由哪一层造成尚待隔离，协议映射是当前重点怀疑项。
+2. 原来直接将 NOT HTTPS 转为 NOT TLS 的做法有误伤正常 HTTP 处理路径的风险。两条网关规则改为 NOT (TLS OR HTTP)，继续拦截这些网关 443 上其他协议，不删除规则、不增加整个 jd.com 的拦截。与原作相比同时允许该端口的明文 HTTP，这是明确的兼容取舍，不能声称完全等价。
+3. 除版本与说明外，实际配置仅改变上述两条规则。38 条规则总数及顺序、13 份 mock、6 个头部动作、25 个解密主机、Host、3 个参数、设置页、原作者固定脚本、购物车净化和全部触发器均保留。上游源码锁定哈希不变。
+4. 22 项模拟检查通过，包括规则表达式对 HTTP/TLS 放行、对目标网关私有 TCP 拒绝及端口/域名范围检查。没有 Stash 内核抓包证据，尚不能认定购物车已修复。
+5. 先停用旧京东覆写，再启用本候选并重连，彻底退出京东后重开购物车。无需付款。若仍提示繁忙，停用本候选恢复使用，再根据购物车请求记录区分网络拒绝、请求头协商和响应净化，不继续叠加未经证实的删除。
+6. 本候选不覆盖 main，待用户手机确认后再决定合并。
