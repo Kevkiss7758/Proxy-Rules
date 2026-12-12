@@ -1,57 +1,62 @@
-# 京东 JDPure｜Stash 正式版适配 v1.2
-# 日期：2026-12-07（北京时间）
-# 原作者：Hey-sayiwanna；原模块 v19，原脚本 v18。
-# 上游基线提交：5b4d1f6b3aa6b13fac605c768db678f7cbdd9e83
-# 原模块：https://github.com/Hey-sayiwanna/Surge-Modules/blob/5b4d1f6b3aa6b13fac605c768db678f7cbdd9e83/JDPure.sgmodule
-# 安装：在 Stash「覆写 → 从 URL 安装」使用本文件的公开地址；不作为主配置导入。
-# 原作者脚本通过 script-providers 按 86400 秒更新；不使用 Script Hub，不使用内嵌脚本。
-# 需要：启用 HTTP/MitM，并安装及完全信任当前实际使用的 Stash CA 证书。
-# 本文件不携带证书、节点、订阅或私人服务信息；证书来自用户当前配置或已有 MitM 覆写。
-# 改写：6 条请求头删除转 request-del，13 项 Map Local 转原生 http.mock；25 个 MitM 主机保留。
-# 分流：35 条连接规则；dns.jd.com 的 URL 拦截使用 http.url-rewrite。
-# 正式版兼容：REJECT-NO-DROP 改 REJECT；移除 extended-matching / pre-matching；使用默认脚本引擎。
-# 保留：3 个脚本触发器的 URL、请求/响应阶段、正文要求、大小上限、超时与原始默认开关。
-# 非等价项：未承接两条针对 api.m.jd.com / beta-api.m.jd.com 的“443 且非 HTTPS”私有连接阻断。
-# Surge HTTPS 与 Stash 协议枚举不等价，避免把未知/已解密连接误判为私有连接。
-# 原脚本 basicConfig 对 JDCronet 加密通道配置的清理保留；强制回退能力仍有上述差异。
-# REJECT 的高频重试及普通阶段拦截行为不同于 Surge REJECT-NO-DROP / pre-matching。
-# 默认：保留特价=1、保留新品=0、保留钱包=0；京东内设置页的保存值优先。
-# 本次 v1.2：独立原生覆写和固定下载地址；更新元信息与 provider 名称，不改上述净化功能。
-# 检查：源内容/最终差异、YAML/类型/引用/正则、mock 载荷、脚本接口模拟；未进行 Stash 真机测试。
-# 恢复：关闭本覆写并重载 Stash；不替换主配置。远程脚本或京东缓存不随关闭操作恢复。
+# 京东 Stash 原生适配 v1.3 / 2026-12-12
+# 固定上游快照：73f4aac7853cc4b31261787314cfb1796629276c
+# 仅引用作者原脚本，不在此仓库复制发布其脚本；更新需人工审核。
+# 核心网关非 TLS 限制仅 api.m.jd.com、beta-api.m.jd.com；不扩大到 api-ai 或整个 jd.com。
+# 安装与真机验证说明见同目录 JDPure.md。
 
-name: 京东去广告 · Stash 适配 v1.2
-desc: 适配 Hey-sayiwanna JDPure 模块 v19 / 脚本 v18。默认保留特价、隐藏新品与钱包，可在京东「我的 → 设置 → 去广告设置」调整。
-author: Hey-sayiwanna（原作者）；ChatGPT（Stash 格式适配）
+name: 京东去广告 · Stash 适配 v1.3
+desc: 京东 / 京东外卖；原作 v19。保留京东内设置页，兼容 Stash 参数。先停用其他京东覆写。结构及模拟检查通过，真机待验证。
+author: Hey-sayiwanna（原作）；ChatGPT（Stash 适配与独立设置页）
+homepage: https://github.com/Kevkiss7758/Proxy-Rules/blob/main/Stash/Override/JDPure.md
 category: 去广告
-date: '2026-12-07'
-version: '1.2'
+date: '2026-12-12'
+version: '1.3'
+arguments-version: 1
+arguments:
+  top_keep_tejia:
+    type: switch
+    title: 首页顶栏保留「特价」
+    description: 京东内设置页保存的值优先；恢复默认后跟随本参数。
+    default: true
+  top_keep_new:
+    type: switch
+    title: 首页顶栏保留「新品」
+    description: 京东内设置页保存的值优先；恢复默认后跟随本参数。
+    default: false
+  keep_wallet:
+    type: switch
+    title: 「我的」页保留钱包
+    description: 京东内设置页保存的值优先；恢复默认后跟随本参数。
+    default: false
 rules:
-  - AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT
-  - AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT
-  - AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT
-  - AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT
-  - AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT
-  - AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT
-  - DOMAIN,dns.jd.com,REJECT
-  - DOMAIN,httpdns.jdcloud.com,REJECT
-  - IP-CIDR,101.124.19.122/32,REJECT,no-resolve
-  - IP-CIDR,103.224.222.208/32,REJECT,no-resolve
-  - IP-CIDR,106.39.206.21/32,REJECT,no-resolve
-  - IP-CIDR,106.39.206.25/32,REJECT,no-resolve
-  - IP-CIDR,106.39.206.70/32,REJECT,no-resolve
-  - IP-CIDR6,2402:db40:5100:1011::5/128,REJECT,no-resolve
-  - DOMAIN-SUFFIX,jddebug.com,REJECT
-  - DOMAIN-SUFFIX,jzt.jd.com,REJECT
-  - DOMAIN-SUFFIX,img-x.jd.com,REJECT
-  - DOMAIN-SUFFIX,c-nfa.jd.com,REJECT
-  - DOMAIN-SUFFIX,cm.jd.com,REJECT
-  - DOMAIN-SUFFIX,ad.3.cn,REJECT
-  - DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT
-  - DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT
-  - DOMAIN-SUFFIX,dsp-x.jd.com,REJECT
-  - DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT
-  - DOMAIN-SUFFIX,janapi.jd.com,REJECT
+  - AND,((DOMAIN,api.m.jd.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+  - AND,((DOMAIN,beta-api.m.jd.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+  - AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+  - AND,((DOMAIN-SUFFIX,jddj.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+  - AND,((DOMAIN-SUFFIX,360buyimg.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+  - AND,((DOMAIN-SUFFIX,360buy.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+  - AND,((DOMAIN-SUFFIX,3.cn),(PROTOCOL,QUIC)),REJECT-NO-DROP
+  - AND,((DOMAIN-SUFFIX,jdcloud.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+  - DOMAIN,dns.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP,pre-matching
+  - IP-CIDR,101.124.19.122/32,REJECT-NO-DROP,no-resolve,pre-matching
+  - IP-CIDR,103.224.222.208/32,REJECT-NO-DROP,no-resolve,pre-matching
+  - IP-CIDR,106.39.206.21/32,REJECT-NO-DROP,no-resolve,pre-matching
+  - IP-CIDR,106.39.206.25/32,REJECT-NO-DROP,no-resolve,pre-matching
+  - IP-CIDR,106.39.206.70/32,REJECT-NO-DROP,no-resolve,pre-matching
+  - IP-CIDR6,2402:db40:5100:1011::5/128,REJECT-NO-DROP,no-resolve,pre-matching
+  - URL-REGEX,^https?:\/\/dns\.jd\.com\/,REJECT-NO-DROP
+  - DOMAIN-SUFFIX,jddebug.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,jzt.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,img-x.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,c-nfa.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,cm.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,ad.3.cn,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,bdsp.x.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,bdsp-x.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,dsp-x.jd.com,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,jd.c-ptsp.com.cn,REJECT-NO-DROP,pre-matching
+  - DOMAIN-SUFFIX,janapi.jd.com,REJECT-NO-DROP,pre-matching
   - DOMAIN-SUFFIX,jd.com,DIRECT
   - DOMAIN-SUFFIX,jddj.com,DIRECT
   - DOMAIN-SUFFIX,360buyimg.com,DIRECT
@@ -62,7 +67,68 @@ rules:
   - DOMAIN-SUFFIX,healthjd.com,DIRECT
   - DOMAIN-SUFFIX,jkcsjd.com,DIRECT
   - DOMAIN-SUFFIX,jingxi.com,DIRECT
+hosts:
+  '*.jddebug.com': 0.0.0.0
 http:
+  mitm:
+    - api.m.jd.com
+    - beta-api.m.jd.com
+    - api-ai.jd.com
+    - color.jddj.com
+    - pro.m.jd.com
+    - h5static.m.jd.com
+    - storage.jd.com
+    - storage.360buyimg.com
+    - mars.jd.com
+    - sh.jd.com
+    - ccc-x.jd.com
+    - uranus.jd.com
+    - saturn.jd.com
+    - perf.m.jd.com
+    - perf-lite.m.jd.com
+    - ex.m.jd.com
+    - cactus.jd.com
+    - h5speed.m.jd.com
+    - cltm.jd.com
+    - anti-sdk-report.m.jd.com
+    - dsap.jd.com
+    - mllog.jd.com
+    - policy.jd.com
+    - sgm-w.jd.com
+    - talos-transfer.jd.com
+  force-http-engine:
+    - api.m.jd.com:80
+    - beta-api.m.jd.com:80
+    - api-ai.jd.com:80
+    - color.jddj.com:80
+    - pro.m.jd.com:80
+    - h5static.m.jd.com:80
+    - storage.jd.com:80
+    - storage.360buyimg.com:80
+    - mars.jd.com:80
+    - sh.jd.com:80
+    - ccc-x.jd.com:80
+    - uranus.jd.com:80
+    - saturn.jd.com:80
+    - perf.m.jd.com:80
+    - perf-lite.m.jd.com:80
+    - ex.m.jd.com:80
+    - cactus.jd.com:80
+    - h5speed.m.jd.com:80
+    - cltm.jd.com:80
+    - anti-sdk-report.m.jd.com:80
+    - dsap.jd.com:80
+    - mllog.jd.com:80
+    - policy.jd.com:80
+    - sgm-w.jd.com:80
+    - talos-transfer.jd.com:80
+  header-rewrite:
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del j-e-c
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del J-E-C
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del j-e-h
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del J-E-H
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del available-dictionary
+    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del Available-Dictionary
   mock:
     - match: ^https?:\/\/sh\.jd\.com\/j\/
       status-code: 200
@@ -129,67 +195,104 @@ http:
       headers:
         Content-Type: application/json
       text: '{}'
-  mitm:
-    - api.m.jd.com
-    - beta-api.m.jd.com
-    - api-ai.jd.com
-    - color.jddj.com
-    - pro.m.jd.com
-    - h5static.m.jd.com
-    - storage.jd.com
-    - storage.360buyimg.com
-    - mars.jd.com
-    - sh.jd.com
-    - ccc-x.jd.com
-    - uranus.jd.com
-    - saturn.jd.com
-    - perf.m.jd.com
-    - perf-lite.m.jd.com
-    - ex.m.jd.com
-    - cactus.jd.com
-    - h5speed.m.jd.com
-    - cltm.jd.com
-    - anti-sdk-report.m.jd.com
-    - dsap.jd.com
-    - mllog.jd.com
-    - policy.jd.com
-    - sgm-w.jd.com
-    - talos-transfer.jd.com
-  header-rewrite:
-    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del j-e-c
-    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del J-E-C
-    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del j-e-h
-    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del J-E-H
-    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del available-dictionary
-    - ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/ request-del Available-Dictionary
-  url-rewrite:
-    - ^https?:\/\/dns\.jd\.com\/ - reject
   script:
     - match: ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$)
       name: JDPure
       type: response
       require-body: true
+      binary-mode: false
       max-size: 2097152
       timeout: 8
-      argument: 顶栏保留特价=1&顶栏保留新品=0&我的保留钱包=0
+      engine: jsc
+      argument: '{"top_keep_tejia":${args.top_keep_tejia|json},"top_keep_new":${args.top_keep_new|json},"keep_wallet":${args.keep_wallet|json}}'
     - match: ^https?:\/\/pro\.m\.jd\.com\/jdpure\/
-      name: JDPure
+      name: JDPure-Settings
       type: request
       require-body: true
+      binary-mode: false
       max-size: 65536
       timeout: 10
-      argument: 顶栏保留特价=1&顶栏保留新品=0&我的保留钱包=0
+      engine: jsc
+      argument: '{"top_keep_tejia":${args.top_keep_tejia|json},"top_keep_new":${args.top_keep_new|json},"keep_wallet":${args.keep_wallet|json}}'
     - match: ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/
       name: JDPure
       type: response
       require-body: true
+      binary-mode: false
       max-size: 2097152
       timeout: 8
-      argument: 顶栏保留特价=1&顶栏保留新品=0&我的保留钱包=0
+      engine: jsc
+      argument: '{"top_keep_tejia":${args.top_keep_tejia|json},"top_keep_new":${args.top_keep_new|json},"keep_wallet":${args.keep_wallet|json}}'
 script-providers:
   JDPure:
-    url: https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/JDPure.v18.js
-    interval: 86400
-hosts:
-  '*.jddebug.com': 0.0.0.0
-homepage: https://github.com/Hey-sayiwanna/Surge-Modules
+    url: https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/73f4aac7853cc4b31261787314cfb1796629276c/JD/JDPure.v18.js
+    interval: 604800
+  JDPure-Settings:
+    payload: |
+      // JDPure Stash settings adapter v1.3 / 2026-12-12
+      // Original interface and setting keys: Hey-sayiwanna. Independent Stash implementation.
+      // Local responses only; no network requests, account data or console logging.
+      (function () {
+        const key = 'JDPure_settings';
+        const fields = [
+          ['top_keep_tejia', '首页顶栏保留「特价」', 1],
+          ['top_keep_new', '首页顶栏保留「新品」', 0],
+          ['keep_wallet', '「我的」页保留钱包', 0]
+        ];
+        const reply = (status, type, body) => $done({response: {status, headers: {
+          'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff'
+        }, body}});
+        function pairs(text) {
+          const out = {};
+          for (const pair of String(text || '').split('&')) {
+            const i = pair.indexOf('=');
+            if (i < 0) continue;
+            try { out[decodeURIComponent(pair.slice(0, i))] = decodeURIComponent(pair.slice(i + 1)); } catch (_) {}
+          }
+          return out;
+        }
+        function flag(v) {
+          if ([true, 1, '1', 'true'].includes(v)) return 1;
+          if ([false, 0, '0', 'false'].includes(v)) return 0;
+          return undefined;
+        }
+        try {
+          const url = $request.url;
+          const path = url.split('?')[0];
+          if (!/^https?:\/\/pro\.m\.jd\.com\/jdpure\//.test(url)) return $done({});
+          const defaults = Object.fromEntries(fields.map(f => [f[0], f[2]]));
+          let arg = {};
+          try { arg = JSON.parse(typeof $argument === 'string' ? $argument : '{}'); } catch (_) {}
+          for (const [k] of fields) { const v = flag(arg[k]); if (v !== undefined) defaults[k] = v; }
+          let saved = null;
+          try { saved = JSON.parse($persistentStore.read(key) || 'null'); } catch (_) {}
+          const cur = {...defaults};
+          if (saved && typeof saved === 'object') for (const [k] of fields) {
+            const v = flag(saved[k]); if (v !== undefined) cur[k] = v;
+          }
+          if (path.endsWith('/save')) {
+            let input = {};
+            try { input = JSON.parse($request.body || '{}'); } catch (_) {}
+            input = Object.assign({}, input, pairs(url.split('?')[1]));
+            const clean = {};
+            for (const [k] of fields) { const v = flag(input[k]); if (v !== undefined) clean[k] = v; }
+            if (Object.keys(clean).length !== fields.length) return reply(400, 'application/json', '{"ok":false}');
+            const text = JSON.stringify(clean);
+            const ok = $persistentStore.write(text, key) === true && $persistentStore.read(key) === text;
+            return reply(ok ? 200 : 400, 'application/json', JSON.stringify({ok, cur: clean}));
+          }
+          if (path.endsWith('/reset')) {
+            // Stash documents string values; empty string makes the original core use its argument defaults.
+            const ok = $persistentStore.write('', key) === true && !$persistentStore.read(key);
+            return reply(ok ? 200 : 400, 'application/json', JSON.stringify({ok, cur: defaults}));
+          }
+          if (!/\/(?:settings)?$/.test(path)) return reply(404, 'application/json', '{"ok":false}');
+          const data = JSON.stringify({fields, cur, saved: !!saved}).replace(/</g, '\\u003c');
+          const html = `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>京东去广告设置</title>
+      <style>:root{color-scheme:light dark}body{font:17px -apple-system,sans-serif;max-width:600px;margin:24px auto;padding:0 18px}h1{font-size:24px}label{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #8885}input{width:24px;height:24px}button{font:inherit;padding:12px 18px;border:0;border-radius:10px;margin:20px 8px 0 0}#save{background:#d70018;color:white}p{font-size:14px;line-height:1.6}</style>
+      <h1>京东去广告设置</h1><p id="status"></p><form id="form"></form><button id="save">保存设置</button><button id="reset">恢复默认</button><p id="result" role="status"></p>
+      <script>const D=${data};const form=document.getElementById('form');const status=document.getElementById('status');const result=document.getElementById('result');status.textContent=D.saved?'当前使用此页面保存的设置':'当前使用 Stash 覆写参数';D.fields.forEach(function(f){const label=document.createElement('label');label.textContent=f[1];const input=document.createElement('input');input.type='checkbox';input.name=f[0];input.checked=!!D.cur[f[0]];label.append(input);form.append(label)});async function action(reset){const values={};D.fields.forEach(function(f){values[f[0]]=form.elements[f[0]].checked?1:0});const qs=D.fields.map(function(f){return f[0]+'='+values[f[0]]}).join('&');try{const response=await fetch('/jdpure/'+(reset?'reset':'save')+'?_t='+Date.now()+(reset?'':'&'+qs),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values),cache:'no-store'});const data=await response.json();if(!response.ok||!data.ok)throw Error();if(reset){location.replace('/jdpure/settings?_t='+Date.now());return}status.textContent='当前使用此页面保存的设置';result.textContent='已保存，请彻底退出并重新打开京东查看效果。'}catch(e){result.textContent='保存失败，请确认 Stash 已连接且本覆写与 MitM 已启用。'}}document.getElementById('save').onclick=function(){action(false)};document.getElementById('reset').onclick=function(){if(confirm('恢复为 Stash 覆写参数中的设置？'))action(true)};</script></html>`;
+          return reply(200, 'text/html', html);
+        } catch (_) { return reply(500, 'application/json', '{"ok":false}'); }
+      })();
