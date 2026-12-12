@@ -1,14 +1,14 @@
-# 淘宝去广告 Stash 原生适配候选 v1.0
+# 淘宝去广告 Stash 原生适配 v1.1
 # 上游快照：e05a30779bbbdeba50520417ee3636e797f31d64
 # 对应上游介绍的淘宝 V10.70.0；实际新版本及服务端差异须真机验证。
 # 原脚本完整内置；不从远程更新覆盖本适配入口。
 # 请勿同时启用其他淘宝去广告覆写；不包含个人证书、订阅和账户数据。
-name: 淘宝去广告｜Stash 原生适配 v1.0（候选）
-desc: 需要 Stash 5.1.0+ 正式版。基于杏九完整版与 Loon 补充项适配；修正 HTTPS/TLS 和端口字段，协议回退使用 REJECT-NO-DROP，保留 19 个隐藏开关，脚本内置。需启用并信任 Stash MitM 证书。交易页回退耗时与实际去广告效果待真机验证；请先停用其他淘宝覆写。
+name: 淘宝去广告｜Stash 原生适配 v1.1
+desc: 故障修正版。保留原作全部处理和19个隐藏开关；协议规则同时排除TLS与HTTP，避免将可处理的HTTP流量拒绝。参数以JSON传递，显式设置JSC及正文上限；实际隐藏效果待真机复测。请先停用其他淘宝覆写。需要Stash 5.1.0+及已信任的MitM证书。
 author: 杏九（原作）；Garry（Stash 适配）
 homepage: https://github.com/xingjiu29/Taobao
 icon: https://raw.githubusercontent.com/xingjiu29/Taobao/e05a30779bbbdeba50520417ee3636e797f31d64/IMG_1502.png
-version: '1.0'
+version: '1.1'
 date: '2026-12-12'
 category: 去广告
 arguments-version: 1
@@ -114,18 +114,18 @@ arguments:
     description: 只记录处理阶段与正文是否改变，不记录账号、请求参数或正文。排查时开启。
     default: false
 rules:
-- AND,((DOMAIN,guide-acs.m.taobao.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+- AND,((DOMAIN,guide-acs.m.taobao.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT-NO-DROP
 - AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-- AND,((DOMAIN,trade-acs.m.taobao.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+- AND,((DOMAIN,trade-acs.m.taobao.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT-NO-DROP
 - AND,((DOMAIN,trade-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-- AND,((DOMAIN,waimai-guide.ele.me),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+- AND,((DOMAIN,waimai-guide.ele.me),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT-NO-DROP
 - AND,((DOMAIN,waimai-guide.ele.me),(PROTOCOL,QUIC)),REJECT-NO-DROP
 - AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-- AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+- AND,((DOMAIN,guide-acs.m.taobao.com.gds.alibabadns.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT-NO-DROP
 - AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-- AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+- AND,((DOMAIN,trade-acs.m.taobao.com.gds.alibabadns.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT-NO-DROP
 - AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-- AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DST-PORT,443),(NOT,((PROTOCOL,TLS)))),REJECT-NO-DROP
+- AND,((DOMAIN,acs.m.taobao.com.gds.alibabadns.com),(DST-PORT,443),(NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP)))))),REJECT-NO-DROP
 - DOMAIN,atoken.m.taobao.com,DIRECT
 - DOMAIN,ossgw.alicdn.com,DIRECT
 - DOMAIN,hudong.alicdn.com,DIRECT
@@ -238,36 +238,53 @@ http:
       Content-Type: application/json
   script:
   - match: ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.relationrecommend\.newfacerecommend\.recommend\/
-    name: Garry-Taobao-v1.0
+    name: Garry-Taobao-v1.1
     type: request
     require-body: true
     binary-mode: false
+    max-size: 1048576
+    engine: jsc
     timeout: 5
-    argument: hide_home_icon_bar=${args.hide_home_icon_bar}&tab_hide_shangou=${args.tab_hide_shangou}&tab_hide_guobu=${args.tab_hide_guobu}&tab_hide_double12=${args.tab_hide_double12}&tab_hide_fliggy=${args.tab_hide_fliggy}&tab_hide_chuanda=${args.tab_hide_chuanda}&tab_hide_jujia=${args.tab_hide_jujia}&tab_hide_meishi=${args.tab_hide_meishi}&tab_hide_shuma=${args.tab_hide_shuma}&tab_hide_xinpin=${args.tab_hide_xinpin}&tab_hide_yundong=${args.tab_hide_yundong}&tab_hide_meizhuang=${args.tab_hide_meizhuang}&tab_hide_huwai=${args.tab_hide_huwai}&tab_hide_muying=${args.tab_hide_muying}&tab_hide_qiche=${args.tab_hide_qiche}&tab_hide_yuanchandi=${args.tab_hide_yuanchandi}&tab_hide_shepin=${args.tab_hide_shepin}&tab_hide_chaowan=${args.tab_hide_chaowan}&mine_hide_coupon_card=${args.mine_hide_coupon_card}&debug_logging=${args.debug_logging}
+    argument: '{"hide_home_icon_bar":${args.hide_home_icon_bar|json},"tab_hide_shangou":${args.tab_hide_shangou|json},"tab_hide_guobu":${args.tab_hide_guobu|json},"tab_hide_double12":${args.tab_hide_double12|json},"tab_hide_fliggy":${args.tab_hide_fliggy|json},"tab_hide_chuanda":${args.tab_hide_chuanda|json},"tab_hide_jujia":${args.tab_hide_jujia|json},"tab_hide_meishi":${args.tab_hide_meishi|json},"tab_hide_shuma":${args.tab_hide_shuma|json},"tab_hide_xinpin":${args.tab_hide_xinpin|json},"tab_hide_yundong":${args.tab_hide_yundong|json},"tab_hide_meizhuang":${args.tab_hide_meizhuang|json},"tab_hide_huwai":${args.tab_hide_huwai|json},"tab_hide_muying":${args.tab_hide_muying|json},"tab_hide_qiche":${args.tab_hide_qiche|json},"tab_hide_yuanchandi":${args.tab_hide_yuanchandi|json},"tab_hide_shepin":${args.tab_hide_shepin|json},"tab_hide_chaowan":${args.tab_hide_chaowan|json},"mine_hide_coupon_card":${args.mine_hide_coupon_card|json},"debug_logging":${args.debug_logging|json}}'
   - match: (?:^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)\/|^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)\/|^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:trade\.(?:query|update)\.bag|relationrecommend\.wirelessrecommend\.recommend\/(?:1|2)\.0|taobao\.detail\.data\.get|taobao\.newbuy\.data\.(?:adjust|build)|trade\.order\.build|taobao\.bentley\.plugin\.account\.batch|taobao\.wireless\.amp\.imba\.sync\.rebase|taobao\.alimp\.bentley\.msg\.deliver|taobao\.shot\.resources\.load)\/|^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)\/|^https?:\/\/guide-acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.guge\.guangguang\.redpoint\/|^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)\/)
-    name: Garry-Taobao-v1.0
+    name: Garry-Taobao-v1.1
     type: response
     require-body: true
     binary-mode: false
+    max-size: 8388608
+    engine: jsc
     timeout: 30
-    argument: hide_home_icon_bar=${args.hide_home_icon_bar}&tab_hide_shangou=${args.tab_hide_shangou}&tab_hide_guobu=${args.tab_hide_guobu}&tab_hide_double12=${args.tab_hide_double12}&tab_hide_fliggy=${args.tab_hide_fliggy}&tab_hide_chuanda=${args.tab_hide_chuanda}&tab_hide_jujia=${args.tab_hide_jujia}&tab_hide_meishi=${args.tab_hide_meishi}&tab_hide_shuma=${args.tab_hide_shuma}&tab_hide_xinpin=${args.tab_hide_xinpin}&tab_hide_yundong=${args.tab_hide_yundong}&tab_hide_meizhuang=${args.tab_hide_meizhuang}&tab_hide_huwai=${args.tab_hide_huwai}&tab_hide_muying=${args.tab_hide_muying}&tab_hide_qiche=${args.tab_hide_qiche}&tab_hide_yuanchandi=${args.tab_hide_yuanchandi}&tab_hide_shepin=${args.tab_hide_shepin}&tab_hide_chaowan=${args.tab_hide_chaowan}&mine_hide_coupon_card=${args.mine_hide_coupon_card}&debug_logging=${args.debug_logging}
+    argument: '{"hide_home_icon_bar":${args.hide_home_icon_bar|json},"tab_hide_shangou":${args.tab_hide_shangou|json},"tab_hide_guobu":${args.tab_hide_guobu|json},"tab_hide_double12":${args.tab_hide_double12|json},"tab_hide_fliggy":${args.tab_hide_fliggy|json},"tab_hide_chuanda":${args.tab_hide_chuanda|json},"tab_hide_jujia":${args.tab_hide_jujia|json},"tab_hide_meishi":${args.tab_hide_meishi|json},"tab_hide_shuma":${args.tab_hide_shuma|json},"tab_hide_xinpin":${args.tab_hide_xinpin|json},"tab_hide_yundong":${args.tab_hide_yundong|json},"tab_hide_meizhuang":${args.tab_hide_meizhuang|json},"tab_hide_huwai":${args.tab_hide_huwai|json},"tab_hide_muying":${args.tab_hide_muying|json},"tab_hide_qiche":${args.tab_hide_qiche|json},"tab_hide_yuanchandi":${args.tab_hide_yuanchandi|json},"tab_hide_shepin":${args.tab_hide_shepin|json},"tab_hide_chaowan":${args.tab_hide_chaowan|json},"mine_hide_coupon_card":${args.mine_hide_coupon_card|json},"debug_logging":${args.debug_logging|json}}'
 script-providers:
-  Garry-Taobao-v1.0:
+  Garry-Taobao-v1.1:
     interval: 86400
     payload: |
-      // 淘宝去广告 Stash 适配候选 v1.0 / 2026-12-12
+      // 淘宝去广告 Stash 适配 v1.1 / 2026-12-12
       // 原作者：杏九 xingjiu29/Taobao；三个原始脚本完整嵌入独立函数作用域。
       // 来源快照：e05a30779bbbdeba50520417ee3636e797f31d64
       // 适配：统一入口，捕获阶段结果后按 main -> global 顺序处理同一正文，最后仅调用一次 Stash $done。
       (function () {
         const request = $request;
         const response = typeof $response === "undefined" ? undefined : $response;
-        const argument = typeof $argument === "undefined" ? "" : $argument;
-        const debug = /(?:^|&)debug_logging=true(?:&|$)/.test(String(argument));
+        const rawArgument = typeof $argument === "undefined" ? "" : $argument;
+        let argument = rawArgument;
+        // Stash arguments are strings; pass a parsed object to the upstream's native object parser.
+        if (typeof rawArgument === "string" && rawArgument.trim().startsWith("{")) {
+          try { argument = JSON.parse(rawArgument); } catch (_) { argument = rawArgument; }
+        }
+        const debug = argument && typeof argument === "object"
+          ? argument.debug_logging === true
+          : /(?:^|&)debug_logging=true(?:&|$)/.test(String(argument));
         const url = request && request.url || "";
         const routes = [{"phase": "request", "pattern": "^https?:\\/\\/(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.relationrecommend\\.newfacerecommend\\.recommend\\/", "file": "Taobao.js", "timeout": 5}, {"phase": "response", "pattern": "^https?:\\/\\/(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.(?:taobao\\.wireless\\.home\\.(?:newface\\.(?:awesome|stream)\\.(?:get|newget)|awesome\\.(?:get|recommend|homepage\\.recommend|update)|refresh)|relationrecommend\\.newfacerecommend\\.recommend)\\/", "file": "Taobao.js", "timeout": 10}, {"phase": "response", "pattern": "^https?:\\/\\/(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.taobao\\.(?:reborn\\.mclaren(?:\\.(?:async|stream|pageback\\.stream))?|mclaren\\.menue\\.(?:get|general\\.view)|volvo\\.mytaobao)\\/", "file": "Taobao.js", "timeout": 10}, {"phase": "response", "pattern": "^https?:\\/\\/(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.(?:trade\\.(?:query|update)\\.bag|relationrecommend\\.wirelessrecommend\\.recommend\\/(?:1|2)\\.0|taobao\\.detail\\.data\\.get|taobao\\.newbuy\\.data\\.(?:adjust|build)|trade\\.order\\.build|taobao\\.bentley\\.plugin\\.account\\.batch|taobao\\.wireless\\.amp\\.imba\\.sync\\.rebase|taobao\\.alimp\\.bentley\\.msg\\.deliver|taobao\\.shot\\.resources\\.load)\\/", "file": "Taobao.js", "timeout": 15}, {"phase": "response", "pattern": "^https?:\\/\\/waimai-guide\\.ele\\.me\\/gw\\/mtop\\.alsc\\.(?:eleme\\.miniapp\\.(?:collection\\.)?homepagev1(?:\\.meishi)?|channel\\.eat\\.homepagev1|card\\.carddatarecallfacade|newretail\\.drug\\.channelv1(?:\\.collection)?)\\/", "file": "Taobao.js", "timeout": 15}, {"phase": "response", "pattern": "^https?:\\/\\/guide-acs\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.guge\\.guangguang\\.redpoint\\/", "file": "TaobaoBadge.js", "timeout": 10}, {"phase": "response", "pattern": "^https?:\\/\\/(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.taobao\\.wireless\\.home\\.(?:newface\\.(?:awesome|stream)\\.(?:get|newget)|awesome\\.(?:get|recommend|homepage\\.recommend|update)|refresh)\\/", "file": "TaobaoGlobal.js", "timeout": 10}, {"phase": "response", "pattern": "^https?:\\/\\/(?:acs|guide-acs|trade-acs)\\.m\\.taobao\\.com(?:\\.[A-Za-z0-9.-]+)?\\/gw\\/mtop\\.taobao\\.(?:reborn\\.mclaren(?:\\.(?:async|stream|pageback\\.stream))?|mclaren\\.menue\\.(?:get|general\\.view)|volvo\\.mytaobao)\\/", "file": "TaobaoGlobal.js", "timeout": 10}];
         const isResponse = !!response;
         let body = isResponse ? response.body : request.body;
+        if (debug) {
+          const kind = typeof body !== "string" ? typeof body : /^\s*\{/.test(body) ? "json" : /(?:^|\n)event:/.test(body) ? "sse" : "other";
+          const home = /mtop\.taobao\.wireless\.home\./.test(url);
+          const hide = argument && typeof argument === "object" ? String(argument.tab_hide_shangou) : /(?:^|&)tab_hide_shangou=([^&]*)/.exec(String(argument));
+          console.log("[Taobao Stash v1.1] phase=" + (isResponse ? "response" : "request") + " home=" + home + " body_type=" + kind + " body_length=" + (typeof body === "string" ? body.length : 0) + " hide_shangou=" + (Array.isArray(hide) ? hide[1] : hide));
+        }
         let changed = false;
         let requestResult = {};
         function stage(fn, label) {
@@ -282,7 +299,7 @@ script-providers:
             fn(request, isResponse ? Object.assign({}, response, {body:body}) : undefined, argument, finish);
           } catch (error) {
             // 部分上游脚本解析失败时会先 $done({}) 再抛错；本阶段保留输入。
-            if (debug) console.log("[Taobao Stash v1.0] stage=" + label + " parse_or_runtime_error");
+            if (debug) console.log("[Taobao Stash v1.1] stage=" + label + " parse_or_runtime_error");
             result = {};
           }
           if (isResponse && typeof result.body === "string") {
@@ -291,7 +308,7 @@ script-providers:
           } else if (!isResponse) {
             requestResult = result;
           }
-          if (debug) console.log("[Taobao Stash v1.0] stage=" + label + " completed=" + called);
+          if (debug) console.log("[Taobao Stash v1.1] stage=" + label + " completed=" + called);
         }
         if (!isResponse) {
           if (new RegExp(routes[0].pattern).test(url)) stage(runMain, "request-main");
@@ -301,7 +318,7 @@ script-providers:
         if (routes.slice(1,5).some(row => new RegExp(row.pattern).test(url))) stage(runMain, "response-main");
         if (new RegExp(routes[5].pattern).test(url)) stage(runBadge, "response-badge");
         if (routes.slice(6).some(row => new RegExp(row.pattern).test(url))) stage(runGlobal, "response-global");
-        if (debug) console.log("[Taobao Stash v1.0] body_changed=" + changed);
+        if (debug) console.log("[Taobao Stash v1.1] body_changed=" + changed);
         $done(changed ? {body:body} : {});
       })();
 

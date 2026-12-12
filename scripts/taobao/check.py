@@ -12,7 +12,7 @@ assert len(d['http']['mitm'])==8
 assert all('HTTPS' not in x and 'DEST-PORT' not in x for x in d['rules'])
 assert sum(x.endswith('REJECT-NO-DROP') for x in d['rules'])==12
 assert all(x.count('(')==x.count(')') for x in d['rules'])
-assert set(re.findall(r'PROTOCOL,([A-Z]+)',str(d['rules'])))=={'TLS','QUIC'}
+assert set(re.findall(r'PROTOCOL,([A-Z]+)',str(d['rules'])))=={'TLS','HTTP','QUIC'}
 assert all(x['text']=='{}' and x['status-code']==200 for x in d['http']['mock'])
 payload=d['script-providers']['Garry-Taobao-v'+version]['payload']
 assert payload==(p/f'deliverables/Taobao-Stash-v{version}.js').read_text()
@@ -20,7 +20,7 @@ for fn,file in [('runMain','Taobao.js'),('runBadge','TaobaoBadge.js'),('runGloba
     needle='function '+fn+'($request, $response, $argument, $done) {\n'+(p/file).read_text()+'\n}\n'
     assert needle in payload,file
 for row in d['http']['script']:
-    refs=set(re.findall(r'\$\{args\.(\w+)\}',row['argument']))
+    refs=set(re.findall(r'\$\{args\.(\w+)\|json\}',row['argument']))
     assert refs==set(d['arguments'])
     assert row['require-body'] is True and row['binary-mode'] is False
     assert row['name'] in d['script-providers']
@@ -32,7 +32,7 @@ src=(p/'Taobao.plugin').read_text().split('[Rule]\n')[1].split('[Rewrite]')[0]
 expected=[]
 for line in src.splitlines():
     if not line.strip():continue
-    x=line.replace('DEST-PORT,','DST-PORT,').replace('PROTOCOL,HTTPS','PROTOCOL,TLS')
+    x=line.replace('DEST-PORT,','DST-PORT,').replace('NOT,((PROTOCOL,HTTPS))','NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP))))')
     if 'PROTOCOL,' in x and x.endswith('REJECT'):x=x[:-6]+'REJECT-NO-DROP'
     expected.append(x)
 assert expected==d['rules']

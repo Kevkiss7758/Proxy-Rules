@@ -30,7 +30,7 @@ def generate(source, sha, version, date):
     if not re.fullmatch(r'\d+\.[0-9]', version): raise ValueError('use a two-part version')
     sg = sections((source / FILES[0]).read_text())
     loon = sections((source / FILES[1]).read_text())
-    rules = [x.replace(',extended-matching', '').replace('DEST-PORT,', 'DST-PORT,').replace('PROTOCOL,HTTPS', 'PROTOCOL,TLS') for x in sg['Rule']]
+    rules = [x.replace(',extended-matching', '').replace('DEST-PORT,', 'DST-PORT,').replace('NOT,((PROTOCOL,HTTPS))', 'NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP))))') for x in sg['Rule']]
     assert all('PROTOCOL,' not in x or 'pre-matching' not in x for x in rules)
     assert len(rules) == 38, 'upstream rule structure changed: review required'
     args = {}
@@ -87,7 +87,7 @@ def generate(source, sha, version, date):
             'JDPure-Settings': {'payload': Path(__file__).with_name('settings.js').read_text()}
         }
     }
-    text = '# 京东 Stash 原生适配 v'+version+' / '+date+'\n# 固定上游快照：'+sha+'\n# 仅引用作者原脚本，不在此仓库复制发布其脚本；更新需人工审核。\n# 核心网关非 TLS 限制仅 api.m.jd.com、beta-api.m.jd.com；不扩大到 api-ai 或整个 jd.com。\n# 安装与真机验证说明见同目录 JDPure.md。\n\n'+yaml.dump(cfg, Dumper=Dumper, allow_unicode=True, sort_keys=False, width=120)
+    text = '# 京东 Stash 原生适配 v'+version+' / '+date+'\n# 固定上游快照：'+sha+'\n# 仅引用作者原脚本，不在此仓库复制发布其脚本；更新需人工审核。\n# 核心网关非 TLS/HTTP 限制仅 api.m.jd.com、beta-api.m.jd.com；不扩大到 api-ai 或整个 jd.com。\n# 安装与真机验证说明见同目录 JDPure.md。\n\n'+yaml.dump(cfg, Dumper=Dumper, allow_unicode=True, sort_keys=False, width=120)
     lock = {'adapter_version': version, 'published_date': date, 'upstream_repository': 'Hey-sayiwanna/Surge-Modules', 'upstream_sha': sha, 'source_sha256': {f: hashlib.sha256((source/f).read_bytes()).hexdigest() for f in FILES}, 'settings_sha256': hashlib.sha256(Path(__file__).with_name('settings.js').read_bytes()).hexdigest()}
     return text, lock
 
