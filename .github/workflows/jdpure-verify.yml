@@ -1,0 +1,25 @@
+name: JDPure Stash verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Stash/Override/JDPure.stoverride'
+      - 'Stash/Override/JDPure.md'
+      - 'scripts/jdpure/**'
+      - '.github/workflows/jdpure-verify.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install verifier dependency
+        run: |
+          python3 -m venv .venv-jdpure
+          .venv-jdpure/bin/pip install -r scripts/jdpure/requirements.txt
+      - name: Verify pinned source and behavior samples
+        run: .venv-jdpure/bin/python scripts/jdpure/verify.py
