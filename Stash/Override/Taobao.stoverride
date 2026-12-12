@@ -1,10 +1,10 @@
-# 淘宝去广告 Stash 原生适配候选 v1.1
+# 淘宝去广告 Stash 原生适配 v1.1
 # 上游快照：e05a30779bbbdeba50520417ee3636e797f31d64
 # 对应上游介绍的淘宝 V10.70.0；实际新版本及服务端差异须真机验证。
 # 原脚本完整内置；不从远程更新覆盖本适配入口。
 # 请勿同时启用其他淘宝去广告覆写；不包含个人证书、订阅和账户数据。
-name: 淘宝去广告｜Stash 原生适配 v1.1（候选）
-desc: 故障修正候选。保留原作全部处理和19个隐藏开关；协议规则同时排除TLS与HTTP，避免将可处理的HTTP流量拒绝。参数以JSON传递，显式设置JSC及正文上限；实际隐藏效果待真机复测。请先停用其他淘宝覆写。需要Stash 5.1.0+及已信任的MitM证书。
+name: 淘宝去广告｜Stash 原生适配 v1.1
+desc: 故障修正版。保留原作全部处理和19个隐藏开关；协议规则同时排除TLS与HTTP，避免将可处理的HTTP流量拒绝。参数以JSON传递，显式设置JSC及正文上限；实际隐藏效果待真机复测。请先停用其他淘宝覆写。需要Stash 5.1.0+及已信任的MitM证书。
 author: 杏九（原作）；Garry（Stash 适配）
 homepage: https://github.com/xingjiu29/Taobao
 icon: https://raw.githubusercontent.com/xingjiu29/Taobao/e05a30779bbbdeba50520417ee3636e797f31d64/IMG_1502.png
@@ -259,7 +259,7 @@ script-providers:
   Garry-Taobao-v1.1:
     interval: 86400
     payload: |
-      // 淘宝去广告 Stash 适配候选 v1.1 / 2026-12-12
+      // 淘宝去广告 Stash 适配 v1.1 / 2026-12-12
       // 原作者：杏九 xingjiu29/Taobao；三个原始脚本完整嵌入独立函数作用域。
       // 来源快照：e05a30779bbbdeba50520417ee3636e797f31d64
       // 适配：统一入口，捕获阶段结果后按 main -> global 顺序处理同一正文，最后仅调用一次 Stash $done。
