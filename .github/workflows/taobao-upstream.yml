@@ -1,8 +1,6 @@
 name: Taobao upstream check
 
 on:
-  schedule:
-    - cron: '17 1 * * *' # Asia/Shanghai 09:17; GitHub may delay scheduled runs.
   workflow_dispatch:
   pull_request:
     paths:
