@@ -24,7 +24,7 @@ for line in sections['Argument']:
     args[key]={'type':'switch','title':title,'description':desc,'default':True}
 assert len(args)==19
 args['debug_logging']={'type':'switch','title':'记录适配诊断日志','description':'只记录处理阶段与正文是否改变，不记录账号、请求参数或正文。排查时开启。','default':False}
-argstr='&'.join(k+'=${args.'+k+'}' for k in args)
+argstr='{' + ','.join('"'+k+'":${args.'+k+'|json}' for k in args) + '}'
 
 scriptrows=[]
 for line in sections['Script']:
@@ -43,12 +43,25 @@ shim=r'''// 淘宝去广告 Stash 适配候选 v1.0 / 2026-12-12
 (function () {
   const request = $request;
   const response = typeof $response === "undefined" ? undefined : $response;
-  const argument = typeof $argument === "undefined" ? "" : $argument;
-  const debug = /(?:^|&)debug_logging=true(?:&|$)/.test(String(argument));
+  const rawArgument = typeof $argument === "undefined" ? "" : $argument;
+  let argument = rawArgument;
+  // Stash arguments are strings; pass a parsed object to the upstream's native object parser.
+  if (typeof rawArgument === "string" && rawArgument.trim().startsWith("{")) {
+    try { argument = JSON.parse(rawArgument); } catch (_) { argument = rawArgument; }
+  }
+  const debug = argument && typeof argument === "object"
+    ? argument.debug_logging === true
+    : /(?:^|&)debug_logging=true(?:&|$)/.test(String(argument));
   const url = request && request.url || "";
   const routes = ROUTES_JSON;
   const isResponse = !!response;
   let body = isResponse ? response.body : request.body;
+  if (debug) {
+    const kind = typeof body !== "string" ? typeof body : /^\s*\{/.test(body) ? "json" : /(?:^|\n)event:/.test(body) ? "sse" : "other";
+    const home = /mtop\.taobao\.wireless\.home\./.test(url);
+    const hide = argument && typeof argument === "object" ? String(argument.tab_hide_shangou) : /(?:^|&)tab_hide_shangou=([^&]*)/.exec(String(argument));
+    console.log("[Taobao Stash v1.0] phase=" + (isResponse ? "response" : "request") + " home=" + home + " body_type=" + kind + " body_length=" + (typeof body === "string" ? body.length : 0) + " hide_shangou=" + (Array.isArray(hide) ? hide[1] : hide));
+  }
   let changed = false;
   let requestResult = {};
   function stage(fn, label) {
@@ -92,7 +105,7 @@ for name,file in [('runMain','Taobao.js'),('runBadge','TaobaoBadge.js'),('runGlo
     shim+='\nfunction '+name+'($request, $response, $argument, $done) {\n'+(BASE/file).read_text()+'\n}\n'
 (OUT/f'Taobao-Stash-v{VERSION}.js').write_text(shim)
 
-rules=[line.replace('DEST-PORT,','DST-PORT,').replace('PROTOCOL,HTTPS','PROTOCOL,TLS') for line in sections['Rule']]
+rules=[line.replace('DEST-PORT,','DST-PORT,').replace('NOT,((PROTOCOL,HTTPS))','NOT,((OR,((PROTOCOL,TLS),(PROTOCOL,HTTP))))') for line in sections['Rule']]
 rules=[line[:-6]+'REJECT-NO-DROP' if 'PROTOCOL,' in line and line.endswith('REJECT') else line for line in rules]
 rewrite=[];headers=[];mocks=[]
 for line in sections['Rewrite']:
@@ -114,7 +127,7 @@ Dumper.add_representer(Literal,lambda d,v:d.represent_scalar('tag:yaml.org,2002:
 provider='Garry-Taobao-v'+VERSION
 doc={
  'name':f'淘宝去广告｜Stash 原生适配 v{VERSION}（候选）',
- 'desc':'需要 Stash 5.1.0+ 正式版。基于杏九完整版与 Loon 补充项适配；修正 HTTPS/TLS 和端口字段，协议回退使用 REJECT-NO-DROP，保留 19 个隐藏开关，脚本内置。需启用并信任 Stash MitM 证书。交易页回退耗时与实际去广告效果待真机验证；请先停用其他淘宝覆写。',
+ 'desc':'故障修正候选。保留原作全部处理和19个隐藏开关；协议规则同时排除TLS与HTTP，避免将可处理的HTTP流量拒绝。参数以JSON传递，显式设置JSC及正文上限；实际隐藏效果待真机复测。请先停用其他淘宝覆写。需要Stash 5.1.0+及已信任的MitM证书。',
  'author':'杏九（原作）；Garry（Stash 适配）',
  'homepage':'https://github.com/xingjiu29/Taobao',
  'icon':'https://raw.githubusercontent.com/xingjiu29/Taobao/'+SHA+'/IMG_1502.png',
@@ -126,8 +139,8 @@ doc={
    'force-http-engine':['*:80'],
    'url-rewrite':rewrite,'header-rewrite':headers,'mock':mocks,
    'script':[
-      {'match':scriptrows[0]['pattern'],'name':provider,'type':'request','require-body':True,'binary-mode':False,'timeout':5,'argument':argstr},
-      {'match':'(?:'+'|'.join(dict.fromkeys(row['pattern'] for row in scriptrows[1:]))+')','name':provider,'type':'response','require-body':True,'binary-mode':False,'timeout':30,'argument':argstr},
+      {'match':scriptrows[0]['pattern'],'name':provider,'type':'request','require-body':True,'binary-mode':False,'max-size':1048576,'engine':'jsc','timeout':5,'argument':argstr},
+      {'match':'(?:'+'|'.join(dict.fromkeys(row['pattern'] for row in scriptrows[1:]))+')','name':provider,'type':'response','require-body':True,'binary-mode':False,'max-size':8388608,'engine':'jsc','timeout':30,'argument':argstr},
    ],
  },
  'script-providers':{provider:{'interval':86400,'payload':Literal(shim)}}
