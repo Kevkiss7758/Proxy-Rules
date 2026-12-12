@@ -1,6 +1,6 @@
 # 淘宝 Stash 适配维护
 
-版本：v1.0
+版本：v1.1
 日期：2026-12-12
 
 ## 文件分工
@@ -12,15 +12,17 @@
 - `check.py`：完整规则映射、结构、参数及内嵌源码检查。
 - `test.cjs`：18 项模拟测试，使用假数据，不连接淘宝账户。
 - `sync.py`：获取固定快照，生成并验证候选；仅更新淘宝覆写、说明和锁文件。
-- `../../.github/workflows/taobao-upstream.yml`：每天检查并生成更新 PR；不自动合并。
+- `../../.github/workflows/taobao-upstream.yml`：手动生成候选与 PR；相关 PR 只读验证，无定时触发。
 
 以上相对路径用于说明仓库布局；从 `scripts/taobao` 打开目标文件时应返回仓库根目录后定位。
 
-## 自动同步
+## 每周通知与手动同步
 
-每天北京时间 09:17（UTC 01:17）检查一次；GitHub 调度可能延后。也可到 Actions → Taobao upstream check → Run workflow 手动执行。
+ChatGPT 从 2026-12-19 起每周六北京时间上午只读检查一次，相关源码有变化才通知 Garry。通知任务在 ChatGPT 中维护，仓库不执行定时同步。
 
-检查到 5 份相关源码变化后，按两段式版本递增，重新生成候选并执行全部检查。通过后写入 `automation/taobao-upstream` 分支并创建或更新草稿 PR，不改 main。
+收到通知后发送：“更新淘宝 Stash 插件，检查后生成 PR，先别合并。” 在 Garry 发出该指令之前，不生成候选、不创建 PR、不修改已发布内容。每日 GitHub 定时触发已取消。
+
+收到更新指令并检查到 5 份相关源码变化后，按两段式版本递增，重新生成候选并执行全部检查。通过后写入 `automation/taobao-upstream` 分支并创建或更新草稿 PR，不改 main。
 
 只有合并 PR 后，Stash 的固定 URL 才会获得新版。上游只改图标或 README 不生成适配新版。源码获取失败、结构不符合预期或测试失败时，工作流失败并保留当前 main 文件。
 
@@ -28,7 +30,7 @@
 
 工作流分为两个任务：无写权限任务下载源码并构建测试；写权限任务只复制通过检查的三个文件并生成 PR，不运行下载的淘宝脚本。GitHub Token 使用仓库内建的短期令牌，不需要把私人 token 写入仓库。
 
-GitHub 仓库须允许 Actions 运行，并允许 Actions 创建 PR。若平台拒绝创建，工作流会报错，不会自动改成直接更新 main。不要手工在 `automation/taobao-upstream` 分支维护其他内容；它由同步流程专用。
+当前 Actions 创建及批准 PR 的仓库权限保持关闭。以后收到更新指令后可人工生成候选并提交分支与 PR；如选择 Actions → Taobao upstream check → Run workflow，自动创建 PR 需要相应权限，平台拒绝时工作流报错，不会直接更新 main。不得为绕过报错擅自扩展权限。不要手工在 `automation/taobao-upstream` 分支维护其他内容；它由同步流程专用。
 
 ## 审核更新
 
