@@ -1,14 +1,17 @@
 # Stash｜Override
 
+说明版本：v1.0
+更新日期：2026-12-12（北京时间）
+
 Stash 原生 YAML 覆写（.stoverride）。HTTPS 改写需要实际启用的 MitM 证书；公开文件不携带证书。
 
 ## 已有覆写
 
-- [JDPure.stoverride](JDPure.stoverride)：京东去广告与界面精简，适配版本 v1.2。
+- [JDPure.stoverride](JDPure.stoverride)：京东去广告与界面精简，适配候选 v1.3；[安装与维护说明](JDPure.md)。
 - [原始下载地址](https://raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/main/Stash/Override/JDPure.stoverride)。
 - [安装到 Stash](https://link.stash.ws/install-override/raw.githubusercontent.com/Kevkiss7758/Proxy-Rules/main/Stash/Override/JDPure.stoverride)。
 
-安装入口为 Stash「覆写 → 从 URL 安装」。继续使用已有主配置；本文件不作为主配置导入。上游净化脚本仍从原作者地址读取。适配差异和验证范围见覆写顶部说明。
+安装入口为 Stash「覆写 → 从 URL 安装」。继续使用已有主配置；本文件不作为主配置导入。京东上游净化脚本从原作者的固定提交地址读取；设置页由 Stash 适配实现。适配差异、检查与真机待验证项见 [JDPure.md](JDPure.md)。
 
 ## 维护约定
 
